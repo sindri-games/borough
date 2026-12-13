@@ -349,6 +349,7 @@ state Game {
     var planning_x: number = 0.0;
     var planning_z: number = 0.0;
     var planning_span: number = 1.0;
+    var planning_diagonal: number = 1.0;
     var world_region: number = 0.0;
     var world_size: number = 24.0;
     var world_seed: number = 0.0;
@@ -6543,10 +6544,14 @@ script City {
         var right = anchor.x;
         var near = anchor.z;
         var far = anchor.z;
+        var low = anchor.x + anchor.z;
+        var high = low;
         for cells in [site_cells, planning_streets, planning_smoke_sites] {
             for cell in cells {
                 if cell < 0.0 || cell >= size * size { continue; }
                 let point = cell_position(cell);
+                low = min(low, point.x + point.z);
+                high = max(high, point.x + point.z);
                 left = min(left, point.x);
                 right = max(right, point.x);
                 near = min(near, point.z);
@@ -6556,6 +6561,9 @@ script City {
         Game.planning_x = (left + right) / 2.0;
         Game.planning_z = (near + far) / 2.0;
         Game.planning_span = max(1.0, max(right - left, far - near) + 1.0);
+        // Vertical extent on the ground in the camera's 45 degree view.
+        let middle = Game.planning_x + Game.planning_z;
+        Game.planning_diagonal = (max(high - middle, middle - low) + 1.0) * 1.4142;
         Game.planning_focus = 1.0;
     }
 
