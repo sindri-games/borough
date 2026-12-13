@@ -121,6 +121,16 @@ simulation uses, and an issue disappears once it is resolved:
   developed home tiles lack the service, or buildings cannot grow past their
   size because their surroundings lack it.
 
+**Park and school petitions.** Four households lacking green space or
+school coverage can raise the corresponding issue once unlocked. Each
+unserved household signs automatically, including those sharing a building.
+The first resident at the lowest uncovered address represents the petition.
+The signature count follows the latest planning survey. Both site selection
+and the cards count newly covered households for these two services.
+Approval checks coverage again and saves the selected site's projected reach
+in Decisions. A household within school coverage still needs a school place.
+Deferral uses the ordinary issue history and priority rules.
+
 Between meetings the planners prepare **options** for each open issue, one
 bounded search slice a frame. Every search keeps its two best sites, at least
 three tiles apart, so the council has a real choice:
@@ -132,7 +142,7 @@ three tiles apart, so the council has a real choice:
   much.
 - Streets compare straight three- or four-tile extensions by the free
   roadside land they open.
-- Services compare roadside sites by the home tiles they would newly reach.
+- Other services compare roadside sites by the home tiles they would newly reach.
 
 No plant, tower or service is sited where a street would run next: the tile
 past a dead end, or across a junction in line with the road. Those stay free
@@ -356,7 +366,9 @@ Residents travel between home and a connected workplace, school, or leisure
 destination. School trips run on weekdays. Residents with neither assignment
 can visit a nearby connected shop, a park, or neighbors when there is a
 route. A shopping trip uses the nearest store within a 12-minute walk.
-Some residents choose a park when both are available. The borough report
+Some residents choose a park when both are available. Visitors remain
+visible on the park paths between arrival and departure, sharing the usual
+pedestrian limit. Follow tracks the same stroll until the walk home. The borough report
 can hide pedestrian models while those trips continue on the city clock.
 Tap a walker to open their household profile, see their destination, and
 follow them. You can also browse a household by inspecting a home and

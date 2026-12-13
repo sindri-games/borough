@@ -245,3 +245,14 @@ Run("Power and water use the same road corridor, including taps two tiles out.",
     .then("key:Digit1", "set:cursor_x=18", "set:cursor_z=11", "key:Enter",
           "expect:insp_power=1", "expect:insp_water=1") \
     .write("utility-roads")
+
+high_street(Run("Families without nearby green space back a park request.",
+                "Build the selected site and keep its petition in Decisions.")) \
+    .then("key:F", "wait:12", "click:dialog-button", "wait:4", "expect:population>=20",
+          "set:speed=0", "key:Digit1", "click:settings-open", "click:planning-mode",
+          "click:settings-close", "click:browse-build", "click:menu-leisure", "click:item-park",
+          "wait:1", "key:J", "click:planning-meet", "click:planning-record-0",
+          "expect:planning_kind=5", "expect:petition_signatures>=4", "shot:park-petition",
+          "click:planning-approve", "expect:parks=1", "expect:petition_reached>0",
+          "click:planning-decisions", "shot:petition-outcome") \
+    .write("park-petition")
