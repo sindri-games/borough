@@ -78,7 +78,7 @@ def check_inspector(sindri, size):
              " key:Digit1 key:Enter wait:0.1 expect:insp_kind=6")
     width, height = map(int, size.split("x"))
     viewport = {"x": 0, "y": 0, "width": width, "height": height}
-    title = ("insp-title", "insp-close", "insp-detail", "insp-status")
+    title = ("insp-title", "insp-close", "insp-detail", "insp-status", "insp-area")
     for steps, rows in (
         (home, ("insp-utilities", "insp-water", "insp-water-value", "insp-school",
                 "insp-school-value", "insp-walking-value", "insp-response-value")),
@@ -90,6 +90,16 @@ def check_inspector(sindri, size):
         assert contains(viewport, layout["inspector"]), f"{size}: inspector spills outside the viewport"
         for name in (*title, *rows):
             assert contains(layout["inspector"], layout[name]), f"{size}: {name} spills outside the inspector"
+
+    fields = ("area-title", "area-character", "area-metrics", "area-buildings", "area-air",
+              "area-controls", "area-back", "area-rename", "area-close")
+    local = boxes(sindri, size, home + " click:insp-area wait:0.1 expect:area_open=1",
+                  "area-profile", *fields)
+    assert contains(viewport, local["area-profile"]), f"{size}: neighborhood outside viewport"
+    for name in fields:
+        assert contains(local["area-profile"], local[name]), f"{size}: {name} outside neighborhood"
+    for a, b in zip(fields[:5], fields[1:6]):
+        assert local[a]["y"] + local[a]["height"] <= local[b]["y"] + TOLERANCE, (size, a, b)
 
     for key in ("water", "school"):
         assert contains(home_layout[f"insp-{key}"], home_layout[f"insp-{key}-value"]), (

@@ -83,6 +83,16 @@ class Generated(unittest.TestCase):
                 bank = any(px == x and pz == z and y > 0.008 for px, y, pz in sand)
                 self.assertEqual(bank, not (mask & (1 << bit)), (mask, bit))
 
+    def test_neighborhood_frame_tracks_tile_edges(self):
+        frame = self.entries["area-frame"]
+        for axis in (0, 2):
+            self.assertEqual(frame["min"][axis], -4.0)
+            self.assertEqual(frame["max"][axis], 4.0)
+        mesh = buildings.Mesh()
+        buildings.area_frame(mesh)
+        for x, _, z in mesh.groups["area-line"][0]:
+            self.assertGreaterEqual(max(abs(x), abs(z)), 3.9)
+
     def test_sixteen_road_masks(self):
         self.assertEqual(sorted(n for n in self.entries if n.startswith("road-")),
                          sorted(f"road-{m}" for m in range(16)))

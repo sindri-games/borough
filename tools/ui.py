@@ -191,6 +191,30 @@ def hud():
                      with_button(box(), "Open followable resident"), people, 3, disabled=True)
     t.add("insp-resident-label", ["resident-button-label"], text("Ingrid Andersen"), resident, 4)
 
+    area = t.add("insp-area", ["area-link"], with_button(box(), "View neighborhood"), card, 2)
+    t.add("insp-area-name", ["area-name"], text("Bjørkheim", BRAND_FONT), area, 3)
+    t.add("insp-area-gap", ["spacer"], box(), area, 3)
+    t.add("insp-area-label", ["area-link-label"], text("View neighborhood  ›"), area, 3)
+
+    area = t.add("area-profile", ["inspector", "place-inspector", "area-view", "card"],
+                 box(), root, 1, disabled=True, lift=200)
+    head = t.add("area-head", ["insp-head"], box(), area, 2)
+    t.add("area-title", ["insp-title"], text("Bjørkheim", BRAND_FONT), head, 3)
+    t.add("area-space", ["spacer"], box(), head, 3)
+    t.add("area-close", ["insp-close"], with_button(image("close"), "Close neighborhood"), head, 3)
+    t.add("area-character", ["area-character"], text("Residential · Red timber cottages"), area, 2)
+    metrics = t.add("area-metrics", ["insp-utilities"], box(), area, 2)
+    for key, label in (("pop", "Residents"), ("jobs", "Jobs"), ("parks", "Public spaces")):
+        tile = t.add(f"area-{key}", ["insp-metric"], box(), metrics, 3)
+        t.add(f"area-{key}-label", ["insp-metric-label"], text(label), tile, 4)
+        t.add(f"area-{key}-value", ["insp-metric-value"], text("0"), tile, 4)
+    t.add("area-buildings", ["area-line"], text("0 homes · 0 shops · 0 works"), area, 2)
+    t.add("area-air", ["area-line"], text("0 homes near green space · 0 in smoke"), area, 2)
+    actions = t.add("area-controls", ["resident-actions"], box(), area, 2)
+    for key, label in (("back", "Back to plot"), ("rename", "Cycle name")):
+        button = t.add(f"area-{key}", ["resident-button"], with_button(box(), label), actions, 3)
+        t.add(f"area-{key}-label", ["resident-button-label"], text(label), button, 4)
+
     card = t.add("resident-card", ["inspector", "resident-card", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("resident-head", ["insp-head"], box(), card, 2)
     t.add("resident-name", ["insp-title"], text("Ingrid Andersen", BRAND_FONT), head, 3)

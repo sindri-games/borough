@@ -1209,6 +1209,23 @@
       "triangles": 48
     },
     {
+      "name": "area-frame",
+      "kind": "ui",
+      "model": "models/ui/area-frame.glb",
+      "prefab": "prefabs/area-frame.prefab",
+      "min": [
+        -4.0,
+        0.0,
+        -4.0
+      ],
+      "max": [
+        4.0,
+        0.024,
+        4.0
+      ],
+      "triangles": 768
+    },
+    {
       "name": "map-new",
       "kind": "ui",
       "model": "models/ui/map-new.glb",
