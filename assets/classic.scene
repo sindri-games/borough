@@ -2756,6 +2756,767 @@
       "parent": "insp-resident"
     },
     {
+      "id": "insp-area",
+      "name": "insp-area",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "View neighborhood"
+        },
+        "weave.style": {
+          "classes": [
+            "area-link"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "insp-area-name",
+      "name": "insp-area-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Bj\u00f8rkheim",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "area-name"
+          ]
+        }
+      },
+      "parent": "insp-area"
+    },
+    {
+      "id": "insp-area-gap",
+      "name": "insp-area-gap",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "insp-area"
+    },
+    {
+      "id": "insp-area-label",
+      "name": "insp-area-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "View neighborhood  \u203a",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "area-link-label"
+          ]
+        }
+      },
+      "parent": "insp-area"
+    },
+    {
+      "id": "area-profile",
+      "name": "area-profile",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 310,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "inspector",
+            "place-inspector",
+            "area-view",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "area-head",
+      "name": "area-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head"
+          ]
+        }
+      },
+      "parent": "area-profile"
+    },
+    {
+      "id": "area-title",
+      "name": "area-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Bj\u00f8rkheim",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "area-head"
+    },
+    {
+      "id": "area-space",
+      "name": "area-space",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "area-head"
+    },
+    {
+      "id": "area-close",
+      "name": "area-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close neighborhood"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "area-head"
+    },
+    {
+      "id": "area-character",
+      "name": "area-character",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Residential \u00b7 Red timber cottages",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "area-character"
+          ]
+        }
+      },
+      "parent": "area-profile"
+    },
+    {
+      "id": "area-metrics",
+      "name": "area-metrics",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-utilities"
+          ]
+        }
+      },
+      "parent": "area-profile"
+    },
+    {
+      "id": "area-pop",
+      "name": "area-pop",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric"
+          ]
+        }
+      },
+      "parent": "area-metrics"
+    },
+    {
+      "id": "area-pop-label",
+      "name": "area-pop-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Residents",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-label"
+          ]
+        }
+      },
+      "parent": "area-pop"
+    },
+    {
+      "id": "area-pop-value",
+      "name": "area-pop-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-value"
+          ]
+        }
+      },
+      "parent": "area-pop"
+    },
+    {
+      "id": "area-jobs",
+      "name": "area-jobs",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric"
+          ]
+        }
+      },
+      "parent": "area-metrics"
+    },
+    {
+      "id": "area-jobs-label",
+      "name": "area-jobs-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Jobs",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-label"
+          ]
+        }
+      },
+      "parent": "area-jobs"
+    },
+    {
+      "id": "area-jobs-value",
+      "name": "area-jobs-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-value"
+          ]
+        }
+      },
+      "parent": "area-jobs"
+    },
+    {
+      "id": "area-parks",
+      "name": "area-parks",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric"
+          ]
+        }
+      },
+      "parent": "area-metrics"
+    },
+    {
+      "id": "area-parks-label",
+      "name": "area-parks-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Public spaces",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-label"
+          ]
+        }
+      },
+      "parent": "area-parks"
+    },
+    {
+      "id": "area-parks-value",
+      "name": "area-parks-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-value"
+          ]
+        }
+      },
+      "parent": "area-parks"
+    },
+    {
+      "id": "area-buildings",
+      "name": "area-buildings",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0 homes \u00b7 0 shops \u00b7 0 works",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "area-line"
+          ]
+        }
+      },
+      "parent": "area-profile"
+    },
+    {
+      "id": "area-air",
+      "name": "area-air",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0 homes near green space \u00b7 0 in smoke",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "area-line"
+          ]
+        }
+      },
+      "parent": "area-profile"
+    },
+    {
+      "id": "area-controls",
+      "name": "area-controls",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-actions"
+          ]
+        }
+      },
+      "parent": "area-profile"
+    },
+    {
+      "id": "area-back",
+      "name": "area-back",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Back to plot"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button"
+          ]
+        }
+      },
+      "parent": "area-controls"
+    },
+    {
+      "id": "area-back-label",
+      "name": "area-back-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Back to plot",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "area-back"
+    },
+    {
+      "id": "area-rename",
+      "name": "area-rename",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Cycle name"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button"
+          ]
+        }
+      },
+      "parent": "area-controls"
+    },
+    {
+      "id": "area-rename-label",
+      "name": "area-rename-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Cycle name",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "area-rename"
+    },
+    {
       "id": "resident-card",
       "name": "resident-card",
       "components": {

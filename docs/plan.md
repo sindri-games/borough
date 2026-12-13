@@ -359,6 +359,27 @@ on each street, based on planned trips. Green is clear or light, blue is busy,
 and red is heavy. Select a road to compare its current and peak traffic.
 Emergency response estimates use the live road conditions.
 
+### Neighborhoods
+
+Look at any plot and tap its neighborhood name to see the local profile
+and blue boundary. **Back to plot** returns to the selected property.
+**Cycle name** immediately saves one of three local names. Each block
+has its own stem, derived from its address and the region seed. Earlier
+news stories retain the name used when the story was written. New council
+stories, resident commutes and petition evidence use the local name.
+
+Each 8 × 8 block has a preferred architectural variant. A third of zoned
+sites favor it, while the others keep their individual styles. The profile
+shows the preferred cottage finish. Existing towns keep their buildings,
+levels and footprints but may see different facades after updating.
+
+The profile counts residents, jobs including services, and public spaces
+(parks, playgrounds and plazas). Home counts, green access and smoke exposure
+are per residential building. A building straddling a boundary belongs in
+full to the neighborhood of its anchor. Developed buildings determine the
+local character, with town hall, waterfront and wooded land also recognized.
+These boundaries stay fixed as approved development districts come and go.
+
 ### Neighborhood architecture
 
 Early homes use red and ochre timber, pitched roofs, cream window frames,

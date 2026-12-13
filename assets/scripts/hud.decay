@@ -287,6 +287,7 @@ script Hud {
         let place = Game.inspected >= 0.0 && Game.resident_card == 0.0 && Game.registry_card == 0.0;
         mark("actions", "place-inspected", place);
         place_card_layout("actions", place);
+        mark("actions", "area-view", place && Game.area_open > 0.0);
         mark("actions", "school-profile", Game.registry_card > 0.0 && Game.registry_school_visible > 0.0);
     }
 
@@ -322,8 +323,10 @@ script Hud {
     fn show_inspector() {
         if inspector == null { return; }
         let open = Game.inspected >= 0.0 && Game.dialog == 0.0 && Game.report == 0.0;
-        World.set_active(inspector, open);
-        if !open { return; }
+        let profile = open && Game.area_open > 0.0;
+        show("area-profile", profile);
+        World.set_active(inspector, open && !profile);
+        if !open || profile { return; }
         let resident = inspected_resident();
         let household = Game.registry_available > 0.0;
         mark("inspector", "has-resident", resident || household);
