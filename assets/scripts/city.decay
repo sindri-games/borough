@@ -4935,7 +4935,7 @@ script City {
         }
         let flag = flag_of(use);
         let missing = homes_missing(flag);
-        if missing >= SERVICE_NEED || (petition_service(use) && petition_count.get(flag, 0.0) >= 4.0) {
+        if missing >= SERVICE_NEED || (petition_service(use) && petition_count.get(flag, 0.0) >= SERVICE_NEED) {
             issue.count = missing;
         }
         // Buildings that need nicer surroundings to grow, and lack this service.

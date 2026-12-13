@@ -121,8 +121,9 @@ simulation uses, and an issue disappears once it is resolved:
   developed home tiles lack the service, or buildings cannot grow past their
   size because their surroundings lack it.
 
-**Park and school petitions.** Four households lacking green space or
-school coverage can raise the corresponding issue once unlocked. Each
+**Park and school petitions.** Six households lacking green space or
+school coverage can raise the corresponding issue once unlocked. Four can
+back a project already on the agenda, including a mayor’s request. Each
 unserved household signs automatically, including those sharing a building.
 The first resident at the lowest uncovered address represents the petition.
 The signature count follows the latest planning survey. Both site selection
