@@ -500,6 +500,13 @@ state Game {
     var insp_mood: number = 0.0;
     var dialog: number = 0.0;
     var report: number = 0.0;
+    var news_open: number = 0.0;
+    var news_age: number = 0.0;
+    var news_day: number = 0.0;
+    var news_history: number = 0.0;
+    var news_population: number = 0.0;
+    var news_rank: number = 0.0;
+    var news_site: number = -1.0;
     // How residents feel, 0 to 100, and why: it heads for `hp_target`, which
     // is HAPPY_BASE plus each factor. Work and air can only cost; green
     // space and services can only add.
@@ -783,6 +790,8 @@ script City {
     var dialog_button: Entity = null;
     var civic_button: Entity = null;
     var browse_build_button: Entity = null;
+    var news_refresh: number = 0.0;
+    var news_live_site: number = -1.0;
     var report_close: Entity = null;
     var seasonal_ground: List<Entity> = [];
     var rendered_season: number = -1.0;
@@ -1144,6 +1153,7 @@ script City {
         Game.can_undo = 0.0;
         Game.dialog = 0.0;
         Game.report = 0.0;
+        Game.news_open = 0.0;
         Game.inspected = -1.0;
         Game.resident_home = -1.0;
         Game.resident_job = -1.0;
@@ -1239,6 +1249,7 @@ script City {
             return;
         }
         handle_keys();
+        read_news(dt);
         if recount_phase > 0.0 { return; }
         handle_pointer();
         if recount_phase > 0.0 { return; }
@@ -1375,6 +1386,7 @@ script City {
                 Game.menu = MENU_NONE;
                 Game.map_menu = 0.0;
                 Game.report = 0.0;
+                Game.news_open = 0.0;
                 map_dirty = true;
             } else { Game.region_panel = 1.0; }
         }
@@ -2826,8 +2838,183 @@ script City {
         return 31.0;
     }
 
-    // Settle the elapsed part of each day at its current monthly rate, even
-    // when a step crosses into a month with a different number of days.
+    // The Borough Times. A dated lead survives a reload, and seven slots
+    // hold the printed pages. The date guard rejects an overwritten slot.
+    fn news_key(day: number) -> String {
+        return "borough.times." + (day % 7.0).fixed(0) + ".";
+    }
+
+    fn news_lead(rank: number, site: number, headline: String, story: String) {
+        if save_locked { return; }
+        let day = today();
+        if city_number("borough.times.day", -1.0) == day && city_number("borough.times.rank", 0.0) > rank { return; }
+        store_number("borough.times.day", day);
+        store_number("borough.times.rank", rank);
+        store_number("borough.times.site", site);
+        store_text("borough.times.title", headline);
+        store_text("borough.times.body", story);
+        news_refresh = 0.0;
+    }
+
+    fn news_brief() -> String {
+        if Game.polluted > 0.0 {
+            return "Smoke reaches " + round(Game.polluted * 100.0).fixed(0) + "% of residential buildings.";
+        }
+        if Game.unpowered > 0.0 {
+            return "Power connections are holding back growth on " + plural(Game.unpowered, "site") + ".";
+        }
+        if Game.dry > 0.0 {
+            return "Water supply limits growth at " + plural(Game.dry, "site") + ".";
+        }
+        if Game.traffic_ready > 0.0 && Game.traffic_rush_roads > 0.0 {
+            return "The rush forecast shows delays on " + plural(Game.traffic_rush_roads, "road tile") + ".";
+        }
+        if Game.roadless > 0.0 {
+            return "Builders still need street access at " + plural(Game.roadless, "site") + ".";
+        }
+        if Game.green_homes > 0.0 {
+            return "Green space is within reach of " + plural(Game.green_homes, "residential building") + ".";
+        }
+        if Game.population == 0.0 && Game.planning_district_count > 0.0 {
+            return "Land has been approved for development. Track construction under Districts.";
+        }
+        if Game.population == 0.0 && Game.planning_mode > 0.0 {
+            return "Open Council to review proposals for the first homes.";
+        }
+        return "The treasury holds $" + Game.money.fixed(0) + ". Daily upkeep costs $" + Game.expenses.fixed(1) + ".";
+    }
+
+    fn news_page() -> List<String> {
+        news_live_site = -1.0;
+        let day = today();
+        let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        let date = months[Game.month - 1.0] + " " + Game.day.fixed(0) + " · Year " + Game.year.fixed(0)
+            + " · " + region_name(Game.world_region);
+        let stats = Game.population.fixed(0) + " residents · " + Game.jobs.fixed(0) + " jobs · "
+            + round(Game.happiness).fixed(0) + "% happiness";
+        let yesterday = news_key(day - 1.0);
+        var change = 0.0;
+        if city_number(yesterday + "day", -1.0) == day - 1.0 {
+            change = Game.population - city_number(yesterday + "population", Game.population);
+        }
+        var headline = "The day at town hall";
+        var story = "Daily taxes bring in $" + Game.tax_income.fixed(1) + " against $" + Game.expenses.fixed(1) + " in upkeep.";
+        if city_number("borough.times.day", -1.0) == day {
+            news_live_site = city_number("borough.times.site", -1.0);
+            headline = city_text("borough.times.title", headline);
+            story = city_text("borough.times.body", story);
+        } else if Game.population == 0.0 {
+            headline = "Waiting for the first residents";
+            story = "Town hall is open. A home needs street access and electricity before a family can move in.";
+        } else if change != 0.0 {
+            headline = "Population rises by " + change.fixed(0);
+            if change < 0.0 { headline = "Population falls by " + abs(change).fixed(0); }
+            story = "The borough counted " + (Game.population - change).fixed(0) + " residents yesterday. Today the count stands at " + Game.population.fixed(0) + ".";
+        } else if Game.resident_home_plot >= 0.0 && Game.resident_job_plot >= 0.0 && Game.resident_retired == 0.0 {
+            news_live_site = Game.resident_job_plot;
+            headline = "A local commute";
+            var workplace = "shop";
+            if kind[Game.resident_job_plot] == WORKS { workplace = "workshop"; }
+            story = registry_name(registry_id(Game.resident_home, 0.0)) + " works at the " + workplace
+                + " on plot " + news_address(Game.resident_job_plot) + ".";
+        } else if Game.jobs > 0.0 {
+            headline = "A look at local jobs";
+            story = "Employers offer " + plural(Game.jobs, "job") + " across the borough. The town has " + plural(Game.population, "resident") + ".";
+        }
+        return [date, headline, story, news_brief(), stats];
+    }
+
+    fn news_address(site: number) -> String {
+        return (site % size + 1.0).fixed(0) + "/" + (floor(site / size) + 1.0).fixed(0);
+    }
+
+    fn print_news() {
+        if save_locked { return; }
+        let page = news_page();
+        let key = news_key(today());
+        for i in 0..page.length { store_text(key + i.fixed(0), page[i]); }
+        var rank = 0.0;
+        if city_number("borough.times.day", -1.0) == today() { rank = city_number("borough.times.rank", 0.0); }
+        store_number(key + "rank", rank);
+        store_number(key + "site", news_live_site);
+        store_number(key + "population", Game.population);
+        store_number(key + "day", today());
+        // Keep readers on the same printed date when midnight passes.
+        if Game.news_open > 0.0 && Game.news_age > 0.0 { Game.news_age = min(7.0, Game.news_age + 1.0); }
+        news_refresh = 0.0;
+    }
+
+    fn read_news(dt: number) {
+        if Game.report == 0.0 { Game.news_open = 0.0; return; }
+        if Game.dialog > 0.0 { return; }
+        if Game.news_open == 0.0 {
+            if !planning_pressed("news-open") { return; }
+            Game.news_open = 1.0;
+            Game.news_age = 0.0;
+            news_refresh = 0.0;
+        } else if planning_pressed("news-back") || planning_pressed("news-close") {
+            if planning_pressed("news-close") { Game.report = 0.0; }
+            Game.news_open = 0.0;
+            return;
+        } else if Game.news_site >= 0.0 && planning_pressed("news-locate") {
+            // An old story points to the land even if the building has changed.
+            let site = Game.news_site;
+            let point = cell_position(site);
+            Game.planning_x = point.x;
+            Game.planning_z = point.z;
+            Game.planning_focus = 2.0;
+            Game.report = 0.0;
+            Game.news_open = 0.0;
+            if Game.planned == 0.0 && Game.painting == 0.0 {
+                Game.cursor_x = site % size;
+                Game.cursor_z = floor(site / size);
+                Game.tool = TOOL_LOOK;
+                Game.menu = MENU_NONE;
+                Game.map_menu = 0.0;
+                Game.registry_card = 0.0;
+                Game.resident_card = 0.0;
+                inspect(site);
+            }
+            return;
+        } else if planning_pressed("news-older") {
+            Game.news_age = min(Game.news_history, Game.news_age + 1.0);
+            news_refresh = 0.0;
+        } else if planning_pressed("news-newer") || planning_pressed("news-today") {
+            Game.news_age = max(0.0, Game.news_age - 1.0);
+            if planning_pressed("news-today") { Game.news_age = 0.0; }
+            news_refresh = 0.0;
+        }
+        news_refresh -= dt;
+        if news_refresh > 0.0 { return; }
+        news_refresh = 0.5;
+        let day = today();
+        Game.news_history = 0.0;
+        for age in 1..8 {
+            if city_number(news_key(day - age) + "day", -1.0) != day - age { break; }
+            Game.news_history = age;
+        }
+        Game.news_age = min(Game.news_age, Game.news_history);
+        Game.news_day = day - Game.news_age;
+        var page: List<String> = [];
+        if Game.news_age == 0.0 {
+            page = news_page();
+            Game.news_site = news_live_site;
+            Game.news_population = Game.population;
+            Game.news_rank = 0.0;
+            if city_number("borough.times.day", -1.0) == day { Game.news_rank = city_number("borough.times.rank", 0.0); }
+        } else {
+            let key = news_key(Game.news_day);
+            Game.news_population = city_number(key + "population", 0.0);
+            Game.news_site = city_number(key + "site", -1.0);
+            Game.news_rank = city_number(key + "rank", 0.0);
+            for i in 0..5 { page.push(city_text(key + i.fixed(0), "")); }
+        }
+        if Game.news_site < 0.0 || Game.news_site >= size * size || floor(Game.news_site) != Game.news_site { Game.news_site = -1.0; }
+        let fields = ["news-date", "news-headline", "news-story", "news-brief", "news-stats"];
+        for i in 0..fields.length { write(fields[i], page[i]); }
+    }
+
+    // Settle taxes and upkeep up to each midnight before printing that day.
     fn advance_city_clock(dt: number) {
         clock_dirty = true;
         var remaining = dt;
@@ -2847,6 +3034,7 @@ script City {
             remaining -= elapsed;
             Game.second_of_day += elapsed;
             if elapsed < until_midnight { break; }
+            print_news();
             Game.second_of_day = 0.0;
             Game.day += 1.0;
             if Game.day > month_days {
@@ -5783,6 +5971,12 @@ script City {
             let result = reached.fixed(0) + " of " + signatures.fixed(0) + " signing households reached";
             store_text(petition_key(entry.number), result);
             tell(result, MOOD_GOOD);
+            news_lead(5.0, entry.spine[0], tool_name(tool) + " petition wins approval",
+                "The $" + (before - Game.money).fixed(0) + " project at " + news_address(entry.spine[0]) + " reaches "
+                + reached.fixed(0) + " of " + signatures.fixed(0) + " signing households.");
+        } else {
+            news_lead(3.0, entry.spine[0], "Council funds " + tool_name(tool).lowercase,
+                "Council spent $" + (before - Game.money).fixed(0) + " on the project at " + news_address(entry.spine[0]) + ". See Decisions for the approved plan.");
         }
         Game.planning_approved += 1.0;
         entry.streets = [];
@@ -6130,6 +6324,8 @@ script City {
         Game.planning_approved += 1.0;
         Game.can_undo = 0.0;
         planning_due = planning_now() + 120.0;
+        news_lead(2.0, lots[0], planning_use_name(k) + " district approved",
+            "The council set aside " + plural(lots.length, "tile") + " near " + news_address(lots[0]) + ". Construction now depends on demand and services.");
         decide_application(PLAN_APPROVED);
         planning_save_after_land = true;
         refresh_planning(preferred);
@@ -6297,6 +6493,7 @@ script City {
         Game.map_menu = 0.0;
         Game.menu = MENU_NONE;
         Game.report = 0.0;
+        Game.news_open = 0.0;
         Game.inspected = -1.0;
         Game.registry_card = 0.0;
         Game.resident_card = 0.0;
@@ -6314,6 +6511,7 @@ script City {
             if Game.dialog > 0.0 || !planning_pressed("settings-open") || Input.Keyboard.just_pressed("Enter") { return false; }
             Game.planning_panel = 0.0;
             Game.report = 0.0;
+            Game.news_open = 0.0;
             Game.map_menu = 0.0;
             Game.menu = MENU_NONE;
             Game.inspected = -1.0;
@@ -6501,6 +6699,8 @@ script City {
         if Game.level >= 5.0 { Game.next_at = 0.0; }
         let grant = level_grant(Game.level);
         Game.money += grant;
+        news_lead(4.0, -1.0, "Borough reaches " + level_name(Game.level) + " status",
+            "With " + Game.population.fixed(0) + " residents, the borough qualifies for a $" + grant.fixed(0) + " county grant.");
         Game.dialog = 1.0;
         cancel_paint();
         write("dialog-title", level_name(Game.level) + "!");
@@ -6565,6 +6765,7 @@ script City {
         Game.money += reward;
         Game.goals_done += 1.0;
         let done = goal_words(Game.goal);
+        news_lead(1.0, -1.0, "Borough earns $" + reward.fixed(0), "The town met its goal to " + done.lowercase + ".");
         Game.goal += 1.0;
         show_goal();
         if Game.dialog == 0.0 { tell("Goal done: " + done.lowercase + ". +$" + reward.fixed(0), MOOD_GOOD); }

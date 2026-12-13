@@ -263,6 +263,23 @@ requirement. Finished properties with their basic services in place are left
 unmarked. Use Look on a waiting property to see its current blocker.
 The borough report shows daily tax income and upkeep alongside net cash flow.
 
+### The Borough Times
+
+Choose **Report → News** to read today's edition. Earlier and Later step
+through the last seven completed days. Today returns to the live edition.
+For a story with a location, **Locate** takes you to the plot as it stands
+today. A pending build plan stays intact. Report switches back to the
+figures. Each region and each new town keeps
+its own archive, starting with the first midnight played after the update.
+
+The front page leads with a petition outcome, a new town level, public
+spending, a district approval or a goal reward, in that order. The latest
+story wins a tie. On quieter days it compares the population with yesterday,
+looks at a resident's commute or reports on the local economy. Around Town
+covers smoke, utilities, rush delays, road access or green space. The editor
+uses existing simulation counts. It never creates extra trips or residents.
+Midnight freezes the stories and figures together before the date changes.
+
 ### Emergency response
 
 Fire stations, police stations, clinics, and hospitals need an adjacent road

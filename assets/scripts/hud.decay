@@ -580,8 +580,16 @@ script Hud {
         let report = World.find("report");
         if report == null { return; }
         let open = Game.report > 0.0 && Game.dialog == 0.0;
-        World.set_active(report, open);
+        let reading = open && Game.news_open > 0.0;
+        World.set_active(report, open && !reading);
+        show("news", reading);
         mark("civic", "open", open);
+        if reading {
+            show("news-locate", Game.news_site >= 0.0);
+            mark("news-older", "locked", Game.news_age >= Game.news_history);
+            mark("news-newer", "locked", Game.news_age == 0.0);
+            return;
+        }
         if !open { return; }
         var milestone = level_name(Game.level);
         if Game.level < 5.0 {

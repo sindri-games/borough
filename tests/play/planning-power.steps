@@ -44,3 +44,18 @@ expect:planning_district_count=1
 click:planning-decisions
 expect:planning_decision_count=2
 
+# The power project keeps the lead over the ensuing private approval.
+key:J
+key:R
+wait:0.1
+click:news-open
+wait:0.1
+expect:news_open=1
+expect:news_rank=3
+shot:council-news
+expect:news_site=152
+click:news-locate
+wait:0.1
+expect:report=0
+expect:inspected=152
+expect:camera_distance=16

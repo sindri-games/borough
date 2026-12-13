@@ -3755,6 +3755,65 @@
       "parent": "report-head"
     },
     {
+      "id": "news-open",
+      "name": "news-open",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Read The Borough Times"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "news-open-label",
+      "name": "news-open-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "News",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle-label"
+          ]
+        }
+      },
+      "parent": "news-open"
+    },
+    {
       "id": "report-close",
       "name": "report-close",
       "components": {
@@ -4705,6 +4764,659 @@
         }
       },
       "parent": "report"
+    },
+    {
+      "id": "news",
+      "name": "news",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 310,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "news-head",
+      "name": "news-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-head"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-title",
+      "name": "news-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "The Borough Times",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-title"
+          ]
+        }
+      },
+      "parent": "news-head"
+    },
+    {
+      "id": "news-space",
+      "name": "news-space",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "news-head"
+    },
+    {
+      "id": "news-back",
+      "name": "news-back",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Back to report"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle"
+          ]
+        }
+      },
+      "parent": "news-head"
+    },
+    {
+      "id": "news-back-label",
+      "name": "news-back-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Report",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle-label"
+          ]
+        }
+      },
+      "parent": "news-back"
+    },
+    {
+      "id": "news-close",
+      "name": "news-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "news-head"
+    },
+    {
+      "id": "news-rule",
+      "name": "news-rule",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-rule"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-date",
+      "name": "news-date",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Jan 1 \u00b7 Year 1",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-meta"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-headline",
+      "name": "news-headline",
+      "components": {
+        "sindri.ui.text": {
+          "text": "A town begins",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-headline"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-story",
+      "name": "news-story",
+      "components": {
+        "sindri.ui.text": {
+          "text": "The first street is open.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-story"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-local",
+      "name": "news-local",
+      "components": {
+        "sindri.ui.text": {
+          "text": "AROUND TOWN",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-local"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-brief",
+      "name": "news-brief",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Local news",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-brief"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-stats",
+      "name": "news-stats",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0 residents",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-meta"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-nav",
+      "name": "news-nav",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-nav"
+          ]
+        }
+      },
+      "parent": "news"
+    },
+    {
+      "id": "news-older",
+      "name": "news-older",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Earlier"
+        },
+        "weave.style": {
+          "classes": [
+            "news-button"
+          ]
+        }
+      },
+      "parent": "news-nav"
+    },
+    {
+      "id": "news-older-label",
+      "name": "news-older-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Earlier",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-label"
+          ]
+        }
+      },
+      "parent": "news-older"
+    },
+    {
+      "id": "news-today",
+      "name": "news-today",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Today"
+        },
+        "weave.style": {
+          "classes": [
+            "news-button"
+          ]
+        }
+      },
+      "parent": "news-nav"
+    },
+    {
+      "id": "news-today-label",
+      "name": "news-today-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Today",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-label"
+          ]
+        }
+      },
+      "parent": "news-today"
+    },
+    {
+      "id": "news-newer",
+      "name": "news-newer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Later"
+        },
+        "weave.style": {
+          "classes": [
+            "news-button"
+          ]
+        }
+      },
+      "parent": "news-nav"
+    },
+    {
+      "id": "news-newer-label",
+      "name": "news-newer-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Later",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-label"
+          ]
+        }
+      },
+      "parent": "news-newer"
+    },
+    {
+      "id": "news-locate",
+      "name": "news-locate",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Locate"
+        },
+        "weave.style": {
+          "classes": [
+            "news-button"
+          ]
+        }
+      },
+      "parent": "news-nav"
+    },
+    {
+      "id": "news-locate-label",
+      "name": "news-locate-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Locate",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "news-label"
+          ]
+        }
+      },
+      "parent": "news-locate"
     },
     {
       "id": "settings",
