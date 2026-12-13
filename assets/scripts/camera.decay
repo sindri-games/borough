@@ -63,11 +63,11 @@ script CityCamera {
                 if Game.planning_public > 0.0 && Game.planning_options > 1.0 {
                     // Leave the top strip and bottom sheet clear. At 32°
                     // vertical FOV the usable portrait band is about 1/5
-                    // of the screen, centered near 23% of its height.
+                    // of the screen, centered near 20% of its height.
                     comparing = true;
                     distance = min(farthest * 2.5, max(distance, Game.planning_diagonal * 7.4));
                     if Game.world_size > ORIGINAL_SIZE { distance = min(distance, farthest); }
-                    offset = distance * 0.15;
+                    offset = distance * 0.168;
                     compare_offset = offset;
                 }
                 target_x = Game.planning_x + offset;
