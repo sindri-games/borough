@@ -96,10 +96,20 @@ set:second_of_day=38891
 wait:0.1
 expect:walk_selected_phase=2
 expect:walk_z=-0.5
-expect:pedestrians=0
+expect:pedestrians=1
+expect:park_visitors=1
+# The same resident strolls east along the path, followed by the camera.
+set:second_of_day=38896
+wait:0.1
+expect:walk_selected_phase=2
+expect:walk_x>0.65
+expect:walk_x<0.76
+expect:park_visitors=1
+shot:park-stroll
 set:second_of_day=42419
 wait:0.1
 expect:walk_selected_phase=3
+expect:park_visitors=0
 expect:pedestrians=1
 set:second_of_day=42491
 wait:0.1

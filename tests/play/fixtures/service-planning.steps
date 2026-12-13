@@ -14,6 +14,7 @@ expect:planning_public=1
 expect:planning_ready=1
 # The borough is big enough for a school, which comes first.
 expect:planning_kind=12
+expect:petition_signatures=8
 expect:planning_cost=180
 wait:0.5
 shot:proposal

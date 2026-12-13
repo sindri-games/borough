@@ -328,6 +328,9 @@ state Game {
     var planning_status: number = 0.0;
     var planning_revision: number = 0.0;
     var planning_developed: number = 0.0;
+    var petition_signatures: number = 0.0;
+    var petition_reached: number = 0.0;
+    var park_visitors: number = 0.0;
     var planning_smoke_residents: number = 0.0;
     var planning_smoke_home_lots: number = 0.0;
     var planning_inbox_count: number = 0.0;
@@ -935,6 +938,8 @@ script City {
     var issue_since: Map<number, number> = [:];
     var issue_raised: Map<number, number> = [:];
     var meeting_counts: Map<number, number> = [:];
+    var petition_count: Map<number, number> = [:];
+    var petition_lead: Map<number, number> = [:];
     var meeting_population: number = -1.0;
     // The minutes of the last meeting: short notes, each with a mood
     // (0 plain, 1 better, 2 worse).
@@ -4146,6 +4151,7 @@ script City {
     }
 
     fn apply_selection(index: number) {
+        Game.petition_signatures = 0.0;
         if index < 0.0 {
             planning_selected = -1.0;
             Game.planning_selected = 0.0;
@@ -4821,14 +4827,35 @@ script City {
         return has(c, flag) || (planner_served_flag == flag && planner_served.contains(c));
     }
 
+    // One signature per household. Keep the lowest address as spokesperson
+    // so reordering the growth list cannot change the name on a petition.
+    fn petition_service(k: number) -> bool {
+        return k == PARK || k == SCHOOL;
+    }
+
+    fn petition_key(number: number) -> String {
+        return "borough.planning.petition." + number.fixed(0);
+    }
+
     // Developed home tiles that lack a service.
     fn homes_missing(flag: number) -> number {
         mark_planner_served(flag);
         var missing = 0.0;
+        var families = 0.0;
+        var first = size * size;
         for c in zone_anchors {
             if kind[c] != HOMES || level[c] == 0.0 { continue; }
-            for tile in property_cells(c) { if !planner_serves(tile, flag) { missing += 1.0; } }
+            for tile in property_cells(c) {
+                if planner_serves(tile, flag) { continue; }
+                missing += 1.0;
+                if flag == HAS_GREEN || flag == HAS_SCHOOL {
+                    families += residents(level[c]) / HOUSEHOLD_SIZE;
+                    first = min(first, tile);
+                }
+            }
         }
+        petition_count[flag] = families;
+        petition_lead[flag] = first;
         return missing;
     }
 
@@ -4908,7 +4935,9 @@ script City {
         }
         let flag = flag_of(use);
         let missing = homes_missing(flag);
-        if missing >= SERVICE_NEED { issue.count = missing; }
+        if missing >= SERVICE_NEED || (petition_service(use) && petition_count.get(flag, 0.0) >= SERVICE_NEED) {
+            issue.count = missing;
+        }
         // Buildings that need nicer surroundings to grow, and lack this service.
         for c in zone_anchors {
             if kind[c] == WORKS && flag != HAS_SCHOOL { continue; }
@@ -5198,7 +5227,7 @@ script City {
         planner_found(TOOL_ROAD, planner_best, planner_second);
     }
 
-    // Developed home tiles a service at this site would newly reach, by the
+    // Newly reached households for parks and schools, tiles otherwise, by the
     // square reach the simulation spreads. Response services reach along
     // streets; a square of the same size stands in for them here.
     fn service_reach(k: number) -> number {
@@ -5219,7 +5248,11 @@ script City {
                 let nz = z + dz;
                 if nx < 0.0 || nz < 0.0 || nx >= size || nz >= size { continue; }
                 let n = cell_of(nx, nz);
-                if kind[n] == HOMES && level[owner(n)] > 0.0 && !planner_serves(n, flag) { gained += 1.0; }
+                if kind[n] != HOMES || planner_serves(n, flag) { continue; }
+                let lv = level[owner(n)];
+                if lv <= 0.0 { continue; }
+                if k == PARK || k == SCHOOL { gained += residents(lv) / HOUSEHOLD_SIZE; }
+                else { gained += 1.0; }
             }
         }
         return gained;
@@ -5722,6 +5755,16 @@ script City {
             entry.spine = entry.streets;
         }
         let tool = tool_for_kind(entry.use);
+        // Snapshot before commit changes coverage. The assessment belongs to
+        // the chosen site, including when the mayor picked the second option.
+        var reached = 0.0;
+        var signatures = Game.petition_signatures;
+        if signatures > 0.0 {
+            let flag = flag_of(entry.use);
+            homes_missing(flag);
+            signatures = petition_count.get(flag, 0.0);
+            reached = service_gain(entry.spine[0], entry.use);
+        }
         let previous = Game.tool;
         Game.tool = tool;
         line = entry.spine;
@@ -5735,6 +5778,12 @@ script City {
         line = [];
         Game.can_undo = 0.0;
         if Game.money >= before { return; }
+        if signatures > 0.0 {
+            Game.petition_reached = reached;
+            let result = reached.fixed(0) + " of " + signatures.fixed(0) + " signing households reached";
+            store_text(petition_key(entry.number), result);
+            tell(result, MOOD_GOOD);
+        }
         Game.planning_approved += 1.0;
         entry.streets = [];
         entry.lots = [];
@@ -5803,6 +5852,7 @@ script City {
         if k == TOWER { return "+" + utility_output(k, site).fixed(0) + " water"; }
         if k == ROAD { return "Opens " + plural(street_frontage(cells, street_direction(cells)), "roadside tile"); }
         mark_planner_served(flag_of(k));
+        if petition_service(k) { return "Reaches " + plural(service_gain(site, k), "household"); }
         return "Reaches " + plural(service_gain(site, k), "home tile");
     }
 
@@ -5849,6 +5899,7 @@ script City {
     }
 
     fn assess_public(entry: PlanningEntry) {
+        Game.petition_signatures = 0.0;
         Game.planning_blocked_by = 0.0;
         Game.planning_ready = 0.0;
         Game.planning_can_trim = 0.0;
@@ -5871,7 +5922,9 @@ script City {
             write("planning-case", "#" + entry.number.padded(3) + " · " + stage);
             write("planning-proposal", option_name(tool, cells));
             write("planning-private", "Cost $" + cost.fixed(0) + " · upkeep $" + (upkeep_of(entry.use) * cells.length).fixed(2) + " a day");
-            if entry.status == PLAN_APPROVED { write("planning-assessment", "Funded and built."); }
+            if entry.status == PLAN_APPROVED {
+                write("planning-assessment", city_text(petition_key(entry.number), "Funded and built."));
+            }
             else { write("planning-assessment", "The project was declined."); }
             return;
         }
@@ -5900,6 +5953,20 @@ script City {
         if issue_cache.contains(use) { issue = issue_cache[use]; }
         var evidence = issue_evidence(use, issue);
         if entry.depth == ORIGIN_MAYOR && !issue_open(issue) { evidence = "Requested by the mayor"; }
+        if petition_service(use) {
+            let flag = flag_of(use);
+            if !petition_count.contains(flag) { homes_missing(flag); }
+            let count = petition_count.get(flag, 0.0);
+            if count >= 4.0 {
+                Game.petition_signatures = count;
+                let person = registry_id(petition_lead[flag], 0.0);
+                var request = "Park petition";
+                if use == SCHOOL { request = "School petition"; }
+                write("planning-proposal", request);
+                evidence = registry_name(person) + " · " + plural(count, "signature");
+                if issue.held > 0.0 { evidence += " · " + issue.held.fixed(0) + " held back"; }
+            }
+        }
         write("planning-private", evidence);
         // A shortage shows how much of the need is met.
         if use == POWER && Game.power_demand > 0.0 { Game.planning_meter = Game.power_delivered / Game.power_demand; }
@@ -8455,6 +8522,29 @@ script City {
         return Game.resident_home >= 0.0 && id == registry_id(Game.resident_home, 0.0) && Game.resident_retired == 0.0;
     }
 
+    // Real leisure visitors stroll on the two crossing paths in park().
+    // Each trip starts and ends at the centre, where the street route ends.
+    fn park_stroll(id: number, plan: DailyWalk, elapsed: number, stay: number) -> WalkingView {
+        let lane = registry_mix(id, 41.0);
+        let span = 0.22 + (lane % 10.0) * 0.012;
+        let laps = max(1.0, floor(stay / (4.0 * span * WALK_TILE_SECONDS)));
+        let phase = (elapsed / stay * laps * 4.0) % 4.0;
+        var offset = span * (1.0 - abs(phase - 1.0));
+        if phase > 3.0 { offset = span * (phase - 4.0); }
+        var yaw = -1.5707963;
+        var step = Vec3(offset, 0.038, 0.0);
+        if lane % 3.0 == 0.0 {
+            step = Vec3(0.0, 0.038, offset);
+            yaw = 3.1415927;
+        }
+        if phase >= 1.0 && phase < 3.0 { yaw += 3.1415927; }
+        return WalkingView(position: cell_position(plan.destination) + step, yaw: yaw, pose: floor(phase * span * 13.0) % 2.0);
+    }
+
+    fn park_visit(plan: DailyWalk) -> bool {
+        return plan.purpose == WALK_VISIT && plan.destination >= 0.0 && kind[plan.destination] == PARK;
+    }
+
     fn walk_priority(p: Vec3, aspect: number) -> number {
         let dx = p.x - Game.camera_target_x;
         let dz = p.z - Game.camera_target_z;
@@ -8475,11 +8565,12 @@ script City {
         let duration = route.length * WALK_TILE_SECONDS;
         let back = walk_return_time(plan, duration);
         var elapsed = now - plan.leave;
-        let returning = now >= max(plan.leave + duration, back - WALK_LOOKAHEAD);
+        let visiting = elapsed >= duration && now < back && park_visit(plan);
+        let returning = !visiting && now >= max(plan.leave + duration, back - WALK_LOOKAHEAD);
         if returning { elapsed = now - back; }
-        if elapsed >= duration { return; }
+        if elapsed >= duration && !visiting { return; }
         let view = walking_view(route, elapsed, returning);
-        if elapsed >= 0.0 { walk_sweep_active += 1.0; }
+        if elapsed >= 0.0 && !visiting { walk_sweep_active += 1.0; }
         var priority = walk_priority(view.position, aspect);
         if priority < 0.0 { return; }
         if elapsed < 0.0 { priority += 1000.0; }
@@ -8536,8 +8627,14 @@ script City {
         let returning = now >= back;
         var elapsed = now - plan.leave;
         if returning { elapsed = now - back; }
-        if elapsed >= duration { return false; }
-        let view = walking_view(route, elapsed, returning);
+        if duration <= 0.0 { return false; }
+        let visiting = !returning && elapsed >= duration && park_visit(plan);
+        if elapsed >= duration && !visiting { return false; }
+        var view = walking_view(route, elapsed, returning);
+        if visiting {
+            view = park_stroll(id, plan, elapsed - duration, back - plan.leave - duration);
+            Game.park_visitors += 1.0;
+        }
         // Keep a reusable pool for each look. A visible slot can change
         // resident without respawning a model or borrowing another outfit.
         let style = resident_style(id);
@@ -8560,6 +8657,7 @@ script City {
     }
 
     fn walk(delivery_budget: bool) {
+        Game.park_visitors = 0.0;
         let previous = walkers_drawn;
         walkers_drawn = [];
         walker_style_use = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
@@ -8640,6 +8738,9 @@ script City {
                     Game.walk_selected_phase = RESIDENT_WORK;
                     status = "At " + place;
                     position = cell_position(plan.destination);
+                    if park_visit(plan) {
+                        position = park_stroll(id, plan, now - plan.leave - away, back - plan.leave - away).position;
+                    }
                 } else if now < plan.leave {
                     status = "At home · " + place + " at " + clock_text(plan.leave);
                 }
