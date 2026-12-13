@@ -143,6 +143,12 @@ def planning_infill_cell(x, z):
 
 
 
+def ribbon_cell(x, z):
+    if z == 12 and 9 <= x <= 13:
+        return "10"
+    return planning_cell(x, z)
+
+
 def city_blocks_cell(x, z):
     # Two parallel streets with enough space for a four-tile link.
     if z in (10, 15) and 5 <= x <= 19:
@@ -329,6 +335,7 @@ def main():
         play_fixture(sindri, shots, "commuter-traffic", commuter_cell, size=48, entry="borough.scene"),
         play_fixture(sindri, shots, "local-delivery", local_delivery_cell),
         play_fixture(sindri, shots, "private-planning", planning_cell, planning=True),
+        play_fixture(sindri, shots, "first-turn", ribbon_cell, planning=True),
         play_fixture(sindri, shots, "city-blocks", city_blocks_cell, planning=True),
         play_fixture(sindri, shots, "planning-office", planning_office_cell, planning=True),
         play_fixture(sindri, shots, "industrial-siting", industrial_safe_cell, planning=True),

@@ -422,6 +422,7 @@ script Hud {
         var subtitle = "Sandbox · you zone the land yourself";
         if governed {
             title = "Council";
+            if Game.meeting_sitting > 0.0 { title = "Council meeting"; }
             let hour = Game.meeting_hour.padded(2) + ":00";
             let today = registry_day_ordinal(Game.year, Game.month, Game.day) + 1.0;
             if Game.meeting_count == 0.0 { subtitle = "The council first sits at " + hour; }
@@ -444,6 +445,7 @@ script Hud {
         show("planning-notes", governed);
         var meet = "Call meeting";
         if Game.planning_public_count > 0.0 { meet = "New meeting"; }
+        if Game.meeting_confirm > 0.0 { meet = "Confirm"; }
         text("planning-meet-label", meet);
 
         text("planning-inbox-label", "Agenda · " + Game.planning_inbox_count.fixed(0));
@@ -505,8 +507,8 @@ script Hud {
         let review_power = pending && !project && Game.planning_blocked_by > 0.0;
         var approve = "Approve";
         if Game.planning_ready == 0.0 { approve = "Blocked"; }
-        if review_power { approve = "Power"; }
-        var counter = "Resize";
+        if review_power { approve = "View plan"; }
+        var counter = "Shrink";
         var decline = "Decline";
         if project {
             approve = "Build";

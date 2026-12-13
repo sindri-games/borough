@@ -11,6 +11,7 @@ click:classic.scene/planning-record-0
 expect:planning_kind=1
 expect:planning_street_shape=2
 expect:planning_options=2
+wait:0.2
 shot:link-options
 click:classic.scene/planning-approve
 expect:roads=34

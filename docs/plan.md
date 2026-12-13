@@ -36,11 +36,16 @@ for the **standing rules** (priority, which districts and which projects go
 through without asking). Each item has a heading, the evidence for it and,
 for a shortage, a meter of how much of the need is met. Its choices are cards
 side by side (stacked rows with the phone on its side): Option A and B for a
-project, **As proposed** and **Reduced** for a district. A card shows what it
+project, **As proposed** and **Smaller plan** for a district. A card shows what it
 costs (or, for a district, who it brings), what it gives, a chip for what it
 harms or spares (smoke on home lots, clean, school gaps) and its upkeep, and
-its own button decides it. Under the cards are **Not now** or **Decline**,
-what waiting costs, and Locate.
+its own button decides it. Under the cards are **Defer** or **Decline**,
+what waiting costs, and Locate. **Defer** leaves the issue open. **Shrink**
+revises a private plan in place and still requires approval. A district
+waiting on an agenda power project offers **View plan** to review it without
+spending. Public options A and B have separate green and blue sites on the
+map. Starting another meeting with undecided public projects takes a second
+tap to confirm replacement. Changing cases or closing cancels that prompt.
 
 The **Agenda** holds what needs the mayor's decision: up to four live district
 applications from developers, which arrive quietly as they are filed, and the
@@ -83,7 +88,10 @@ already connected to the street. Each proposal defines
 a rectangular area along a street, at least four tiles across the entire
 site, with up to two rows of developable land. When existing frontage is too
 short, a developer can include up to two new connecting street tiles.
-Blue outlines the district boundary and green shows private road work.
+After five existing road tiles in a straight line, further extensions in
+that direction go to the council. Once a district is approved on a single
+street of at least five tiles, planners look for a first turn even while
+there is room to build. Blue outlines the district boundary and green shows private road work.
 
 Industrial applicants compare nearby sites using the same downwind smoke model
 that factories will use once built. They favor fewer exposed households and
@@ -97,7 +105,7 @@ infrastructure cost.
 The planning office estimates first-stage buildout and compares power needs
 to spare capacity on the connected network. A district that would overload
 the network cannot be approved; its review names the power project it waits
-on. School access is advisory. Reduce shortens the district by a full
+on. School access is advisory. Shrink shortens the district by a full
 frontage column and drops a proposed road segment if it no longer serves the
 site. Decline leaves the land available and keeps developers off that street
 for a while.
@@ -141,15 +149,17 @@ three tiles apart, so the council has a real choice:
   a waiting homes or shops district.
 - Water towers compare sites by distance; a lakeside tower pumps twice as
   much.
-- Streets compare straight three- or four-tile extensions by the free
-  roadside land they open.
+- Streets compare three- or four-tile routes by new, smoke-free frontage
+  per tile. Land already beside a road does not count. Planners favor links
+  between streets, then turns, with straight extensions available when
+  constrained. Two routes with equal gains still offer a location choice.
 - Other services compare roadside sites by the home tiles they would newly reach.
 
 No plant, tower or service is sited where a street would run next: the tile
 past a dead end, or across a junction in line with the road. Those stay free
 so streets can keep growing.
 
-A second option that would give the same result elsewhere is dropped, and two
+Outside street planning, a second option that would give the same result elsewhere is dropped, and two
 items at one meeting never offer the same land, or land a pending district
 holds. An agenda item shows the issue, its evidence (how many buildings and
 districts are held back, power or water delivered), how many days it has been
@@ -157,7 +167,7 @@ open and how often it was put off, each option's cost and effect from the
 simulation's own rules (power or water added, smoke on home lots, roadside
 tiles opened, home tiles reached), and what waiting costs: the daily taxes
 the held-back growth would bring. **Build A** or **Build B** spends the money
-and builds through the ordinary build path. **Not now** takes the item off the
+and builds through the ordinary build path. **Defer** takes the item off the
 agenda; the issue stays open and returns at a later meeting with more weight.
 
 #### Commissioning

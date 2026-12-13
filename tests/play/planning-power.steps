@@ -24,8 +24,14 @@ expect:planning_options=1
 expect:planning_cost=100
 expect:planning_ready=1
 shot:power-agenda
+# One tap must not throw away pending public projects.
+click:planning-meet
+expect:meeting_confirm=1
+expect:meeting_count=1
+expect:planning_public_count=1
 click:planning-record-1
 expect:planning_selected=1
+expect:meeting_confirm=0
 expect:planning_public=0
 expect:planning_ready=0
 expect:planning_blocked_by=2
