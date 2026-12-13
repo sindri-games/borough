@@ -84,6 +84,7 @@ MATERIALS = {
     "cursor": Material("#ffffff", 0.5, 0.0, "#ffffff", 1.2),
     "cursor-bad": Material("#e05a4f", 0.5, 0.0, "#e05a4f", 1.2),
     "map-covered": Material("#36b567", 0.5, 0.0, "#36b567", 0.7),
+    "area-line": Material("#188da1", 0.6, 0.0, "#38afb9", 0.32),
     "map-new": Material("#3ba8ed", 0.5, 0.0, "#3ba8ed", 0.7),
     "mark-red": Material("#e0473c", 0.4, 0.0, "#e0473c", 0.6),
     "mark-white": Material("#ffffff", 0.4, 0.0, "#ffffff", 0.5),
@@ -543,6 +544,16 @@ def cursor(mesh, material="cursor"):
     for sx in (-1, 1):
         mesh.box(material, (sx * 0.46, 0.04, 0), (0.06, 0.05, 0.98))
         mesh.box(material, (0, 0.04, sx * 0.46), (0.98, 0.05, 0.06))
+
+
+def area_frame(mesh):
+    """Dash the 8×8 boundary at tile scale so it never widens over roads."""
+    for sign in (-1, 1):
+        edge = sign * 3.965
+        for i in range(16):
+            center = -3.75 + 0.5 * i
+            mesh.box("area-line", (edge, 0.012, center), (0.07, 0.024, 0.35))
+            mesh.box("area-line", (center, 0.012, edge), (0.35, 0.024, 0.07))
 
 
 def mark_road(mesh):
@@ -1135,6 +1146,7 @@ def catalogue():
     items.append(("cursor", "ui", cursor))
     items.append(("cursor-bad", "ui", lambda m: cursor(m, "cursor-bad")))
     items.append(("map-covered", "ui", lambda m: cursor(m, "map-covered")))
+    items.append(("area-frame", "ui", area_frame))
     items.append(("map-new", "ui", lambda m: cursor(m, "map-new")))
     items.append(("mark-road", "ui", mark_road))
     items.append(("mark-smoke", "ui", mark_smoke))

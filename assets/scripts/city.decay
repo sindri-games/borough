@@ -584,6 +584,7 @@ script City {
     @export let ridge_1: Prefab;
     @export let ridge_2: Prefab;
     @export let map_covered: Prefab;
+    @export let area_frame: Prefab;
     @export let map_new: Prefab;
     @export let hospital_square: Prefab;
     @export let town_hall: Prefab;
@@ -1306,7 +1307,15 @@ script City {
         }
         if map_button != null && Ui.is_pressed(map_button) {
             if Game.map_menu > 0.0 { Game.map_menu = 0.0; }
-            else { Game.map_menu = 1.0; Game.menu = MENU_NONE; }
+            else {
+                if Game.area_open > 0.0 {
+                    Game.area_open = 0.0;
+                    Game.inspected = -1.0;
+                    map_dirty = true;
+                }
+                Game.map_menu = 1.0;
+                Game.menu = MENU_NONE;
+            }
         }
         for i in 0..map_buttons.length {
             if map_buttons[i] != null && Ui.is_pressed(map_buttons[i]) {
@@ -1332,6 +1341,8 @@ script City {
         }
         if Game.inspected >= 0.0 && Game.report == 0.0 && Game.dialog == 0.0 {
             if planning_pressed("insp-area") {
+                Game.map_menu = 0.0;
+                Game.menu = MENU_NONE;
                 Game.area_open = 1.0;
                 area_refresh = 0.0;
                 update_area(0.0);
@@ -2489,15 +2500,14 @@ script City {
         if civic { identity = "Civic center"; }
         let finishes = ["Red timber", "Ochre timber", "Sage timber", "Cream walls"];
         write("area-title", area_name(id));
-        write("area-character", identity + " · " + finishes[Game.area_style] + " cottages");
+        write("area-character", identity + " · " + finishes[Game.area_style]);
         write("area-pop-value", people.fixed(0));
         write("area-jobs-value", jobs.fixed(0));
         write("area-parks-value", parks.fixed(0));
-        write("area-buildings", homes.fixed(0) + " homes · " + shops.fixed(0) + " shops · " + works.fixed(0) + " works");
+        write("area-buildings", homes.fixed(0) + " homes · " + shops.fixed(0) + " shops · " + works.fixed(0) + " workshops");
         write("area-air", green.fixed(0) + " homes near green space · " + smoke.fixed(0) + " in smoke");
-        if area_outline == null { area_outline = World.spawn(this.map_new); }
+        if area_outline == null { area_outline = World.spawn(this.area_frame); }
         area_outline.transform.position = Vec3(start_x + 4.0 - size / 2.0, 0.08, start_z + 4.0 - size / 2.0);
-        area_outline.transform.scale = Vec3(8.6, 1.0, 8.6);
     }
 
     fn update_area(dt: number) {

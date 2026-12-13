@@ -246,6 +246,7 @@
             "cursor": "prefabs/cursor.prefab",
             "cursor_bad": "prefabs/cursor-bad.prefab",
             "map_covered": "prefabs/map-covered.prefab",
+            "area_frame": "prefabs/area-frame.prefab",
             "map_new": "prefabs/map-new.prefab",
             "mark_road": "prefabs/mark-road.prefab",
             "mark_smoke": "prefabs/mark-smoke.prefab",

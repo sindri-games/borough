@@ -96,6 +96,7 @@ expect:area_id=4
 click:insp-area
 wait:0.1
 expect:area_open=1
+expect:map_menu=0
 expect:area_population=16
 expect:area_jobs=10
 expect:area_parks=2

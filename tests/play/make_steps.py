@@ -188,7 +188,7 @@ street.then("key:Enter", "expect:parks=2", "key:P", "wait:4", "expect:population
             "wait:0.55", "release:E", "shot:high-street",
             "set:cursor_x=10", "set:cursor_z=13", "key:Enter", "wait:0.1",
             "expect:area_id=4", "click:insp-area", "wait:0.1", "expect:area_open=1",
-            "expect:area_population=16", "expect:area_jobs=10", "expect:area_parks=2",
+            "expect:map_menu=0", "expect:area_population=16", "expect:area_jobs=10", "expect:area_parks=2",
             "shot:area-profile").write("timber-high-street")
 
 furniture = Run("Street furniture follows developed frontage, clears a new junction,",
