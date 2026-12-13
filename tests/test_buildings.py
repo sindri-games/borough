@@ -65,6 +65,24 @@ class Generated(unittest.TestCase):
                 for field in ("min", "max", "triangles"):
                     self.assertEqual(self.entries[original][field], self.entries[variant][field], variant)
 
+    def test_landscape_fits_each_cell(self):
+        for entry in self.entries.values():
+            if entry["name"].startswith(("ridge-", "woods-", "water-")) and entry["kind"] == "land":
+                for axis in (0, 2):
+                    self.assertGreaterEqual(entry["min"][axis], -0.5, entry["name"])
+                    self.assertLessEqual(entry["max"][axis], 0.5, entry["name"])
+
+    def test_beaches_follow_water_connections(self):
+        for mask in range(16):
+            mesh = buildings.Mesh()
+            buildings.water(mesh, mask)
+            self.assertEqual(self.entries[f"water-{mask}"]["min"], [-0.5, 0, -0.5])
+            # Check the middle of each edge, away from adjacent banks.
+            sand = mesh.groups.get("sand", ([], [], []))[0]
+            for bit, (x, z) in enumerate(((0, -0.5), (0.5, 0), (0, 0.5), (-0.5, 0))):
+                bank = any(px == x and pz == z and y > 0.008 for px, y, pz in sand)
+                self.assertEqual(bank, not (mask & (1 << bit)), (mask, bit))
+
     def test_sixteen_road_masks(self):
         self.assertEqual(sorted(n for n in self.entries if n.startswith("road-")),
                          sorted(f"road-{m}" for m in range(16)))
