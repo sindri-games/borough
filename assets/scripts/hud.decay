@@ -421,7 +421,7 @@ script Hud {
         var title = "Planning office";
         var subtitle = "Sandbox · you zone the land yourself";
         if governed {
-            title = "Council meeting";
+            title = "Council";
             let hour = Game.meeting_hour.padded(2) + ":00";
             let today = registry_day_ordinal(Game.year, Game.month, Game.day) + 1.0;
             if Game.meeting_count == 0.0 { subtitle = "The council first sits at " + hour; }
@@ -442,6 +442,9 @@ script Hud {
         show("planning-workspace", !rules);
         show("planning-meet", governed && Game.planning_loading == 0.0);
         show("planning-notes", governed);
+        var meet = "Call meeting";
+        if Game.planning_public_count > 0.0 { meet = "New meeting"; }
+        text("planning-meet-label", meet);
 
         text("planning-inbox-label", "Agenda · " + Game.planning_inbox_count.fixed(0));
         text("planning-districts-label", "Districts · " + Game.planning_district_count.fixed(0));
@@ -499,20 +502,25 @@ script Hud {
         show_option("a", Game.planning_icon_a, Game.planning_mood_a);
         show_option("b", Game.planning_icon_b, Game.planning_mood_b);
         mark("planning-option-a", "ready", Game.planning_ready > 0.0);
+        let review_power = pending && !project && Game.planning_blocked_by > 0.0;
         var approve = "Approve";
-        var counter = "Reduce";
+        if Game.planning_ready == 0.0 { approve = "Blocked"; }
+        if review_power { approve = "Power"; }
+        var counter = "Resize";
         var decline = "Decline";
         if project {
             approve = "Build";
             if Game.planning_options > 1.0 { approve = "Build A"; }
             counter = "Build B";
-            decline = "Not now";
+            decline = "Defer";
+            if Game.planning_ready == 0.0 { approve = "Blocked"; }
+            if Game.planning_can_trim == 0.0 { counter = "Blocked"; }
         }
         text("planning-approve-label", approve);
         text("planning-counter-label", counter);
         text("planning-decline-label", decline);
         show("planning-decline", pending);
-        mark("planning-approve", "unavailable", Game.planning_ready == 0.0);
+        mark("planning-approve", "unavailable", Game.planning_ready == 0.0 && !review_power);
         mark("planning-counter", "unavailable", Game.planning_can_trim == 0.0);
 
         var policy = "Review";

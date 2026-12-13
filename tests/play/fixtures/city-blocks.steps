@@ -1,0 +1,16 @@
+# A new connection outranks a dead end even with fewer new lots.
+wait:0.8
+key:P
+expect:roads=30
+click:classic.scene/browse-build
+click:classic.scene/tool-road
+wait:0.6
+key:J
+click:classic.scene/planning-meet
+click:classic.scene/planning-record-0
+expect:planning_kind=1
+expect:planning_street_shape=2
+expect:planning_options=2
+shot:link-options
+click:classic.scene/planning-approve
+expect:roads=34

@@ -29,7 +29,12 @@ expect:planning_selected=1
 expect:planning_public=0
 expect:planning_ready=0
 expect:planning_blocked_by=2
-click:planning-record-0
+# Follow the dependency without spending anything.
+shot:blocked-homes
+click:planning-approve
+expect:planning_selected=2
+expect:money=600
+expect:plants=0
 click:planning-approve
 expect:plants=1
 expect:money=500
