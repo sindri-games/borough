@@ -44,7 +44,7 @@ VARIANTS = 4
 # Soft, readable colours that stay apart from each other at phone size. A new
 # colour goes here, never inline in a builder.
 MATERIALS = {
-    "grass": Material("#86b86b", 0.95),
+    "grass": Material("#91c574", 0.95),
     "grass-edge": Material("#5f8a4c", 0.95),
     "soil": Material("#8a6a4f", 0.95),
     "lot-homes": Material("#b9e0a5", 0.9),
@@ -98,10 +98,16 @@ MATERIALS = {
     "pond": Material("#5ba3d0", 0.2, 0.1),
     "plant-wall": Material("#c9c3b8", 0.85),
     "plant-stripe": Material("#d0503f", 0.8),
-    "water": Material("#4f9fd1", 0.15, 0.1),
-    "water-deep": Material("#3b84b8", 0.15, 0.1),
+    "water": Material("#36adc8", 0.32, 0.08),
+    "shallows": Material("#69c9c3", 0.38),
+    "foam": Material("#c3eee0", 0.45),
+    "spruce": Material("#266456", 0.95),
+    "spruce-tip": Material("#43896a", 0.95),
+    "copper": Material("#377978", 0.55, 0.24),
+    "brass": Material("#efb551", 0.42, 0.25),
     "sand": Material("#e8d9a8", 0.95),
     "ridge-stone": Material("#7d817d", 0.95),
+    "snow": Material("#e4eff5", 0.92),
     "ridge-face": Material("#9b9b8d", 0.96),
     "forest-floor": Material("#679f52", 0.95),
     "tree-dark": Material("#3f7a3e", 0.95),
@@ -149,7 +155,8 @@ SEASON_COLORS = {
     "autumn": {"grass": "#b7a36c", "grass-edge": "#87764b", "park-grass": "#b5a469",
                "tree": "#c86336", "tree-dark": "#e2a143"},
     "winter": {"grass": "#e0e8e6", "grass-edge": "#9baeb4", "park-grass": "#dde7e6",
-               "tree": "#d4e1df", "tree-dark": "#567779"},
+               "tree": "#d4e1df", "tree-dark": "#567779",
+               "spruce": "#416768", "spruce-tip": "#d7e8e8"},
 }
 
 WALLS = {
@@ -497,9 +504,25 @@ def road(mesh, mask):
         centre = (dx * (inner + length / 2), 0.022, dz * (inner + length / 2))
         size = (length if dx else ROAD, 0.02, length if dz else ROAD)
         mesh.box("asphalt", centre, size)
-        # A dash of centre line on each arm, so direction reads at a glance.
-        dash = (0.12 if dx else 0.025, 0.004, 0.12 if dz else 0.025)
-        mesh.box("paint", (dx * 0.36, 0.034, dz * 0.36), dash)
+        # Paint only the upper face. Crosswalks replace the centre dash
+        # at junctions and stop short of the pedestrian paths.
+        def stripe(along, across, length, width):
+            points = []
+            for u, v in ((-1, -1), (-1, 1), (1, 1), (1, -1)):
+                a = along + u * length / 2
+                b = across + v * width / 2
+                points.append((dx * a - dz * b, 0.035, dz * a + dx * b))
+            mesh.polygon("paint", points)
+
+        if mask in (7, 11, 13, 14, 15):
+            for index in range(-3, 4):
+                stripe(0.377, index * 0.069, 0.116, 0.037)
+        else:
+            stripe(0.36, 0, 0.12, 0.021)
+        if mask in (5, 10):
+            stripe(0.07, 0, 0.14, 0.021)
+            for side in (-1, 1):
+                stripe(0.25, side * 0.251, 0.5, 0.012)
     if mask == 0:
         mesh.box("paint", (0, 0.034, 0), (0.1, 0.004, 0.1))
     # Trees on the corners of the kerb that no arm crosses, for a street feel.
@@ -685,14 +708,33 @@ def town_hall(mesh):
     windows(mesh, 0, 0.055, 0.74, 0.49, 0.17, 0.104, 4)
     windows(mesh, 0, 0.055, 0.74, 0.49, 0.345, 0.085, 4)
     tower_z = -0.111
-    timber_gable(mesh, "timber-trim", "roof-slate", 0, tower_z, 0.25, 0.226, 0.72, 0.15)
+    # A stepped copper spire keeps the clock visible above the ridge
+    # from any camera bearing.
+    mesh.box("timber-trim", (0, 0.416, tower_z), (0.25, 0.832, 0.226))
+    for y in (0.597, 0.827):
+        mesh.box("copper", (0, y, tower_z), (0.287, 0.032, 0.269))
+    mesh.cylinder("copper", (0, 0.9, tower_z), 0.218, 0.124, top=0.103, segments=4)
+    mesh.cone("copper", (0, 1.066, tower_z), 0.107, 0.217, segments=4)
+    mesh.sphere("brass", (0, 1.174, tower_z), 0.031, rings=3, segments=8)
+    for side in (-1, 1):
+        lantern(mesh, side * 0.119, -0.38, 0.018)
+        garden_box(mesh, side * 0.26, -0.251, 0.18)
+        for z in (-0.18, 0.29):
+            mesh.box("timber-trim", (side * 0.36, 0.214, z), (0.033, 0.428, 0.033))
+        mesh.box("timber-trim", (side * 0.37, 0.257, 0.055), (0.018, 0.02, 0.49))
+        mesh.box("timber-trim", (0, 0.257, 0.055 + side * 0.245), (0.74, 0.02, 0.018))
     door(mesh, 0, tower_z, 0.226, width=0.112, height=0.174)
     mesh.box("kerb", (0, 0.022, -0.244), (0.165, 0.044, 0.066))
-    for z, side in ((-0.232, -1), (0.01, 1)):
-        mesh.cylinder("wall-white", (0, 0.642, z), 0.069, 0.012, segments=16,
-                      rotation=(90, 0, 0))
-        mesh.box("door", (0, 0.659, z + side * 0.009), (0.009, 0.041, 0.005))
-        mesh.box("door", (0.016, 0.640, z + side * 0.009), (0.038, 0.009, 0.005))
+    for dx, dz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+        def face(depth, across=0, up=0):
+            radius = (0.125 if dx else 0.113) + depth
+            return (dx * radius + dz * across, 0.713 + up, tower_z + dz * radius - dx * across)
+
+        rotation = (0, 0, 90) if dx else (90, 0, 0)
+        mesh.cylinder("brass", face(0.004), 0.093, 0.014, segments=16, rotation=rotation)
+        mesh.cylinder("lantern-glass", face(0.012), 0.077, 0.009, segments=16, rotation=rotation)
+        mesh.box("lantern-metal", face(0.019, up=0.024), (0.012, 0.058, 0.012))
+        mesh.box("lantern-metal", face(0.02, 0.021), (0.012 if dx else 0.05, 0.012, 0.05 if dx else 0.012))
 
 
 def clinic(mesh, r, alternate=False):
@@ -814,33 +856,70 @@ def mark_water(mesh):
     mesh.cone("mark-water", (0, 0.27, 0), 0.085, 0.16, segments=10)
 
 
+def spruce(mesh, x, z, scale):
+    """Overlapping skirts leave a dark band below the sunlit crown."""
+    mesh.cylinder("trunk", (x, 0.09 * scale, z), 0.023 * scale, 0.18 * scale, segments=5)
+    for y, radius, color in ((0.24, 0.15, "spruce"), (0.36, 0.122, "spruce"),
+                             (0.475, 0.092, "spruce-tip")):
+        mesh.cone(color, (x, y * scale, z), radius * scale, 0.29 * scale, segments=6)
+
+
 def woods(mesh, r):
-    """A copse: a few trees of two greens, standing on the grass."""
-    for i in range(r.randint(4, 6)):
-        x, z = r.uniform(-0.32, 0.32), r.uniform(-0.32, 0.32)
-        s = r.uniform(0.9, 1.5)
-        mesh.cylinder("trunk", (x, 0.06 * s, z), 0.02 * s, 0.12 * s, segments=5)
-        mesh.sphere(r.choice(("tree", "tree-dark")), (x, 0.2 * s, z), 0.09 * s, rings=3, segments=6, squash=1.2)
+    """Stagger trunks across the cell, leaving gaps between the crowns."""
+    sites = [(-0.24, -0.24), (0.24, -0.24), (-0.24, 0.24), (0.24, 0.24), (0, 0)]
+    r.shuffle(sites)
+    for i, (x, z) in enumerate(sites):
+        x += r.uniform(-0.045, 0.045)
+        z += r.uniform(-0.045, 0.045)
+        if i < 3:
+            spruce(mesh, x, z, 1.29 - 0.23 * i)
+        else:
+            tree(mesh, x, z, r.uniform(1.32, 1.64))
 
 
 def water(mesh, mask):
-    """Lake water to the cell's edge where a neighbour is water too, and a
-    sandy bank on every side that is land. N=1, E=2, S=4, W=8."""
-    mesh.box("water-deep", (0, -0.01, 0), (1.0, 0.02, 1.0))
-    mesh.box("water", (0, 0.004, 0), (0.7, 0.008, 0.7))
-    sides = {1: (0, -1), 2: (1, 0), 4: (0, 1), 8: (-1, 0)}
-    for bit, (dx, dz) in sides.items():
-        if mask & bit:
-            mesh.box("water", (dx * 0.425, 0.004, dz * 0.425), (0.15 if dx else 0.7, 0.008, 0.15 if dz else 0.7))
-        else:
-            mesh.box("sand", (dx * 0.44, 0.012, dz * 0.44), (0.12 if dx else 1.0, 0.024, 0.12 if dz else 1.0))
-    for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-        horizontal = 2 if sx > 0 else 8
-        vertical = 4 if sz > 0 else 1
-        if mask & horizontal and mask & vertical:
-            mesh.box("water", (sx * 0.425, 0.004, sz * 0.425), (0.15, 0.008, 0.15))
-        else:
-            mesh.box("sand", (sx * 0.44, 0.012, sz * 0.44), (0.12, 0.024, 0.12))
+    """Continuous lake surface with shallow coves along the land edges."""
+    mesh.box("water", (0, 0.004, 0), (1, 0.008, 1))
+    sides = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+    for i, (dx, dz) in enumerate(sides):
+        if mask & (1 << i):
+            continue
+        r = rng_for(f"beach-{mask}-{i}")
+        # Where two banks meet, mitre their ends on the same diagonal.
+        # At an open end run right up to the next tile instead.
+        left = bool(mask & (1 << ((i - 1) % 4)))
+        right = bool(mask & (1 << ((i + 1) % 4)))
+        profile = [(-0.5, 1), (-0.26, r.uniform(0.75, 1.3)), (0, r.uniform(0.65, 1.05)),
+                   (0.26, r.uniform(0.75, 1.3)), (0.5, 1)]
+
+        def point(t, depth, y):
+            if (t == -0.5 and not left) or (t == 0.5 and not right):
+                t *= 1 - 2 * depth
+            return (dx * (0.5 - depth) - dz * t, y, dz * (0.5 - depth) + dx * t)
+
+        # Sloping beach and two narrow bands above the lake. Triangulate
+        # the slope explicitly since the shoreline meanders.
+        for (u, a), (v, b) in zip(profile, profile[1:]):
+            for color, outer, inner, top, bottom in (
+                    ("sand", 0, 0.105, 0.029, 0.013),
+                    ("foam", 0.105, 0.129, 0.013, 0.012),
+                    ("shallows", 0.129, 0.212, 0.012, 0.008)):
+                p = point(u, outer * a, top)
+                q = point(v, outer * b, top)
+                h = point(v, inner * b, bottom)
+                k = point(u, inner * a, bottom)
+                mesh.polygon(color, [p, k, h])
+                mesh.polygon(color, [p, h, q])
+        for t, exposed in ((-0.5, left), (0.5, right)):
+            if exposed:
+                mesh.polygon("sand", [point(t, 0, 0.008), point(t, 0, 0.029),
+                                      point(t, 0.105, 0.013), point(t, 0.105, 0.008)], (0, 0, 0))
+        mesh.polygon("sand", [point(-0.5, 0, 0), point(-0.5, 0, 0.029),
+                              point(0.5, 0, 0.029), point(0.5, 0, 0)], (0, 0, 0))
+        t = r.uniform(-0.24, 0.14)
+        for offset, radius in ((0, 0.058), (0.078, 0.033)):
+            mesh.cylinder("ridge-face", point(t + offset, 0.088, radius * 0.51),
+                          radius, radius, top=radius * 0.64, segments=5)
 
 
 def car(mesh, colour, offset=(0, 0, 0), rotate=False, body="compact"):
@@ -884,13 +963,18 @@ def car(mesh, colour, offset=(0, 0, 0), rotate=False, body="compact"):
 
 def ridge(mesh, variant):
     """Low granite outcrops, with two silhouettes across a ridge."""
-    mesh.cone("ridge-stone", (-0.045, 0.25, 0.025), 0.41, 0.50, segments=6)
-    if variant == 1:
-        mesh.cone("ridge-face", (0.14, 0.20, -0.15), 0.25, 0.40, segments=5)
-        mesh.cone("ridge-stone", (-0.19, 0.14, -0.16), 0.20, 0.28, segments=5)
-    else:
-        mesh.cone("ridge-face", (-0.08, 0.32, 0.10), 0.29, 0.64, segments=6)
-        mesh.cone("ridge-stone", (0.23, 0.17, 0.01), 0.20, 0.34, segments=5)
+    peaks = [
+        [(-0.09, 0.06, 0.38, 0.72), (0.2, -0.17, 0.26, 0.43), (-0.25, -0.23, 0.2, 0.24)],
+        [(0.08, -0.06, 0.4, 0.91), (-0.22, 0.13, 0.27, 0.58), (0.22, 0.23, 0.19, 0.32)],
+    ]
+    for x, z, radius, height in peaks[variant - 1]:
+        for low, high, base, top, color in (
+                (0, 0.54, 1, 0.68, "ridge-stone"),
+                (0.54, 0.82, 0.68, 0.47, "ridge-face"),
+                (0.82, 1, 0.47, 0.21, "snow" if height > 0.7 else "ridge-face")):
+            mesh.cylinder(color, (x, height * (low + high) / 2, z), radius * base,
+                          height * (high - low), top=radius * top, segments=5)
+    spruce(mesh, 0.32 if variant == 1 else -0.32, 0.29 if variant == 1 else -0.27, 0.69)
 
 
 def ground(mesh, size):

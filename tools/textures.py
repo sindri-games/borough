@@ -81,6 +81,26 @@ def grass():
     return image(lambda u, v, r: 0.92 + 0.05 * blobs(u, v) + 0.03 * fine(u, v), "grass")
 
 
+def meadow():
+    """Broad patches across eight cells, with a little short grass."""
+    patches = value_noise(random.Random("meadow"), 5)
+    turf = value_noise(random.Random("turf"), 19)
+    return image(lambda u, v, r: 0.83 + 0.13 * patches(u, v) + 0.04 * turf(u, v),
+                 "meadow", size=128)
+
+
+def ripples():
+    """Soft broken reflections, seamless across a one-cell water tile."""
+    waves = value_noise(random.Random("waves"), 5)
+    swell = value_noise(random.Random("swell"), 3)
+
+    def shade(u, v, r):
+        drift = swell(u, v)
+        crest = waves(u, (v * 4 + 0.24 * drift) % 1)
+        return 0.86 + 0.07 * drift + 0.1 * crest ** 2
+    return image(shade, "ripples")
+
+
 def asphalt():
     fine = value_noise(random.Random("asphalt"), 16)
     return image(lambda u, v, r: 0.88 + 0.08 * fine(u, v) + 0.03 * r.random(), "asphalt")
@@ -156,11 +176,13 @@ def planar(repeats):
 def library():
     """Each material that carries a texture: its picture and how it tiles."""
     pictures = {
+        "water": ripples(), "meadow": meadow(),
         "grass": grass(), "asphalt": asphalt(), "paving": paving(), "brick": brick(),
         "plaster": plaster(), "roof": roof(), "concrete": concrete(), "timber": timber(),
     }
     uses = {
-        "grass": ("grass", 0.5), "park-grass": ("grass", 1.5), "lot-homes": ("grass", 1.5),
+        "water": ("water", 1.0), "grass": ("meadow", 0.125),
+        "park-grass": ("grass", 1.5), "lot-homes": ("grass", 1.5),
         "asphalt": ("asphalt", 2.0), "kerb": ("paving", 2.0), "path": ("paving", 4.0),
         "wall-brick": ("brick", 4.0),
         **dict.fromkeys(("timber-red", "timber-ochre", "timber-sage"), ("timber", 1.3)),
