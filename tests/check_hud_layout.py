@@ -161,7 +161,7 @@ def check(sindri, size):
     for name in settings_controls:
         assert contains(settings["settings"], settings[name]), f"{size}: {name} spills outside Settings"
 
-    report_header = ("report-title", "report-close")
+    report_header = ("report-title", "news-open", "report-close")
     report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-summary", "report-foot", *report_header)
     for name in (*report_header, "report-summary", "report-foot"):
         assert contains(report["report"], report[name]), f"{size}: {name} spills outside the report"
@@ -169,6 +169,21 @@ def check(sindri, size):
         assert report[left]["x"] + report[left]["width"] <= report[right]["x"] + TOLERANCE, (
             f"{size}: {left} overlaps {right}"
         )
+
+    rows = ("news-head", "news-rule", "news-date", "news-headline", "news-story",
+            "news-local", "news-brief", "news-stats", "news-nav")
+    groups = (("news-title", "news-back", "news-close"), ("news-older", "news-today", "news-newer"))
+    controls = groups[0] + groups[1]
+    paper = boxes(sindri, size, "wait:0.2 key:R wait:0.1 click:news-open wait:0.1 expect:news_open=1",
+                  "news", *rows, *controls)
+    assert contains(viewport, paper["news"]), f"{size}: newspaper spills outside viewport"
+    for name in rows + controls:
+        assert contains(paper["news"], paper[name]), f"{size}: {name} outside newspaper"
+    for a, b in zip(rows, rows[1:]):
+        assert paper[a]["y"] + paper[a]["height"] <= paper[b]["y"] + TOLERANCE, (size, a, b)
+    for group in groups:
+        for a, b in zip(group, group[1:]):
+            assert paper[a]["x"] + paper[a]["width"] <= paper[b]["x"] + TOLERANCE, (size, a, b)
 
     if size == "390x844":
         inspected = boxes(sindri, size, built + " key:Digit1 key:Enter wait:0.1", "inspector", "undo")

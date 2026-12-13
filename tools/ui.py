@@ -231,6 +231,8 @@ def hud():
     head = t.add("report-head", ["report-head"], box(), report, 2)
     t.add("report-title", ["report-title"], text("Borough report", BRAND_FONT), head, 3)
     t.add("report-spacer", ["spacer"], box(), head, 3)
+    news = t.add("news-open", ["report-toggle"], with_button(box(), "Read The Borough Times"), head, 3)
+    t.add("news-open-label", ["report-toggle-label"], text("News"), news, 4)
     t.add("report-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("report-level", ["report-level"], text("Hamlet · 0 of 20 residents to Village"), report, 2)
     t.add("report-summary", ["report-caption"], text("Jan 1 · Year 1 · 07:12 · 0 jobs"), report, 2)
@@ -248,6 +250,28 @@ def hud():
         t.add(f"report-{key}-value", ["report-value"], text("0"), row, 3)
     t.add("report-budget", ["report-caption"], text("Balance $600 · +$0/day"), report, 2)
     t.add("report-foot", ["report-caption"], text("Daily tax $0.0 · upkeep $0.0"), report, 2)
+
+    # The paper shares the report's footprint. One edition fits without scrolling.
+    paper = t.add("news", ["report", "card"], box(), root, 1, disabled=True, lift=200)
+    mast = t.add("news-head", ["report-head"], box(), paper, 2)
+    t.add("news-title", ["news-title"], text("The Borough Times", BRAND_FONT), mast, 3)
+    t.add("news-space", ["spacer"], box(), mast, 3)
+    back = t.add("news-back", ["report-toggle"], with_button(box(), "Back to report"), mast, 3)
+    t.add("news-back-label", ["report-toggle-label"], text("Report"), back, 4)
+    t.add("news-close", ["insp-close"], with_button(image("close"), "Close"), mast, 3)
+    t.add("news-rule", ["news-rule"], box(), paper, 2)
+    t.add("news-date", ["news-meta"], text("Jan 1 · Year 1"), paper, 2)
+    t.add("news-headline", ["news-headline"], text("A town begins", BRAND_FONT), paper, 2)
+    t.add("news-story", ["news-story"], text("The first street is open."), paper, 2)
+    t.add("news-local", ["news-local"], text("AROUND TOWN"), paper, 2)
+    t.add("news-brief", ["news-brief"], text("Local news"), paper, 2)
+    t.add("news-stats", ["news-meta"], text("0 residents"), paper, 2)
+    nav = t.add("news-nav", ["news-nav"], box(), paper, 2)
+    for action, label in (("older", "Earlier"), ("today", "Today"), ("newer", "Later")):
+        key = "news-" + action
+        button = t.add(key, ["news-button"], with_button(box(), label), nav, 3)
+        t.add(key + "-label", ["news-label"], text(label), button, 4)
+
 
     # --- Settings: how the borough is run and how it looks ----------------------
     card = t.add("settings", ["settings-card", "card"], box(), root, 1, disabled=True, lift=340)

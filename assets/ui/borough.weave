@@ -360,6 +360,25 @@
     text-align: center;
 }
 
+/* The Borough Times. Fixed story slots keep archive controls in place. */
+.news-title { width: auto; height: 26px; font-size: 22px; line-height: 26px; color: var(--accent-deep); }
+.news-rule { width: 100%; height: 3px; background: var(--accent-deep); }
+.news-meta { width: auto; height: 20px; font-size: 12px; line-height: 20px; color: var(--muted); }
+.news-headline { width: 100%; height: 60px; font-size: 26px; line-height: 30px; text-wrap: word; text-align: start; }
+.news-story { width: 100%; height: 76px; font-size: 14px; line-height: 19px; text-wrap: word; text-align: start; }
+.news-local { width: auto; height: 20px; font-size: 12px; font-weight: bold; color: var(--accent-dark); }
+.news-brief { width: 100%; height: 54px; font-size: 13px; line-height: 18px; text-wrap: word; text-align: start; }
+.news-nav { width: 100%; height: 42px; display: flex; direction: row; gap: 6px; }
+.news-button {
+    width: 0px; flex-grow: 1; height: 100%; border-radius: 10px;
+    background: var(--paper-2); display: flex; justify-content: center; align-items: center;
+}
+.news-button:hover { background: var(--well); }
+.news-button:active { background: var(--press); }
+.news-button.locked { background: var(--paper); }
+.news-button.locked .news-label { color: var(--muted); }
+.news-label { width: auto; height: 18px; line-height: 18px; font-size: 13px; color: var(--accent-dark); }
+
 .report-level {
     width: auto;
     height: 18px;
@@ -1423,6 +1442,10 @@
     .inspector { anchor: bottom_left; width: 260px; x: 138px; y: 147px; }
     .inspector.registry-card { y: 180px; }
     .report { anchor: top_right; width: 350px; x: -183px; y: -220px; height: 324px; gap: 2px; padding: 8px 14px; }
+    .news-headline { font-size: 22px; height: 48px; line-height: 24px; }
+    .news-story { font-size: 13px; height: 64px; line-height: 16px; }
+    .news-brief { height: 48px; line-height: 16px; }
+    .news-nav { height: 36px; }
     .report-row { height: 21px; }
     .report-worry { margin: 0px; }
 }
@@ -1667,4 +1690,11 @@
 }
 @media (max-width: 760px), (max-height: 460px) {
     .meeting-pill { position: absolute; x: -4000px; y: -4000px; }
+}
+
+
+@media (max-width: 389px) {
+    .news-title { font-size: 17px; }
+    .news-headline { font-size: 22px; }
+    .news-meta { font-size: 11px; }
 }
