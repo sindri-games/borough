@@ -585,6 +585,7 @@ script Hud {
         show("news", reading);
         mark("civic", "open", open);
         if reading {
+            show("news-locate", Game.news_site >= 0.0);
             mark("news-older", "locked", Game.news_age >= Game.news_history);
             mark("news-newer", "locked", Game.news_age == 0.0);
             return;

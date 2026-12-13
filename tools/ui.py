@@ -267,7 +267,7 @@ def hud():
     t.add("news-brief", ["news-brief"], text("Local news"), paper, 2)
     t.add("news-stats", ["news-meta"], text("0 residents"), paper, 2)
     nav = t.add("news-nav", ["news-nav"], box(), paper, 2)
-    for action, label in (("older", "Earlier"), ("today", "Today"), ("newer", "Later")):
+    for action, label in (("older", "Earlier"), ("today", "Today"), ("newer", "Later"), ("locate", "Locate")):
         key = "news-" + action
         button = t.add(key, ["news-button"], with_button(box(), label), nav, 3)
         t.add(key + "-label", ["news-label"], text(label), button, 4)

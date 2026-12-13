@@ -35,12 +35,12 @@ wait:0.6
 expect:restored=1
 key:R
 wait:0.1
-click:news-open
+click:classic.scene/news-open
 wait:0.1
-click:news-older
+click:classic.scene/news-older
 expect:news_age=1
 expect:news_population=12
 shot:yesterday
-click:news-close
+click:classic.scene/news-close
 expect:report=0
 expect:news_open=0

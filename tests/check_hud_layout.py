@@ -13,6 +13,9 @@ TOLERANCE = 1.5  # Allow for pixel snapping at the edges of a box.
 def boxes(sindri, size, steps, *ids, scene="classic.scene"):
     command = [sindri, "play", "run", str(PROJECT), "--scene", scene, "--size", size,
                "--steps", steps, "--format", "json"]
+    if "news" in ids and Path("shots").is_dir():
+        command.extend(("--shots", str(Path("shots").resolve() / f"news-{size}")))
+        command[command.index("--steps") + 1] += " shot:front-page"
     for entity in ids:
         command.extend(("--track", entity))
     report = json.loads(subprocess.check_output(command, text=True))

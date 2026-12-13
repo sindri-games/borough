@@ -506,6 +506,7 @@ state Game {
     var news_history: number = 0.0;
     var news_population: number = 0.0;
     var news_rank: number = 0.0;
+    var news_site: number = -1.0;
     // How residents feel, 0 to 100, and why: it heads for `hp_target`, which
     // is HAPPY_BASE plus each factor. Work and air can only cost; green
     // space and services can only add.
@@ -790,6 +791,7 @@ script City {
     var civic_button: Entity = null;
     var browse_build_button: Entity = null;
     var news_refresh: number = 0.0;
+    var news_live_site: number = -1.0;
     var report_close: Entity = null;
     var seasonal_ground: List<Entity> = [];
     var rendered_season: number = -1.0;
@@ -2842,12 +2844,13 @@ script City {
         return "borough.times." + (day % 7.0).fixed(0) + ".";
     }
 
-    fn news_lead(rank: number, headline: String, story: String) {
+    fn news_lead(rank: number, site: number, headline: String, story: String) {
         if save_locked { return; }
         let day = today();
         if city_number("borough.times.day", -1.0) == day && city_number("borough.times.rank", 0.0) > rank { return; }
         store_number("borough.times.day", day);
         store_number("borough.times.rank", rank);
+        store_number("borough.times.site", site);
         store_text("borough.times.title", headline);
         store_text("borough.times.body", story);
         news_refresh = 0.0;
@@ -2872,6 +2875,9 @@ script City {
         if Game.green_homes > 0.0 {
             return "Green space is within reach of " + plural(Game.green_homes, "residential building") + ".";
         }
+        if Game.population == 0.0 && Game.planning_district_count > 0.0 {
+            return "Land has been approved for development. Track construction under Districts.";
+        }
         if Game.population == 0.0 && Game.planning_mode > 0.0 {
             return "Open Council to review proposals for the first homes.";
         }
@@ -2879,6 +2885,7 @@ script City {
     }
 
     fn news_page() -> List<String> {
+        news_live_site = -1.0;
         let day = today();
         let months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
         let date = months[Game.month - 1.0] + " " + Game.day.fixed(0) + " · Year " + Game.year.fixed(0)
@@ -2893,6 +2900,7 @@ script City {
         var headline = "The day at town hall";
         var story = "Daily taxes bring in $" + Game.tax_income.fixed(1) + " against $" + Game.expenses.fixed(1) + " in upkeep.";
         if city_number("borough.times.day", -1.0) == day {
+            news_live_site = city_number("borough.times.site", -1.0);
             headline = city_text("borough.times.title", headline);
             story = city_text("borough.times.body", story);
         } else if Game.population == 0.0 {
@@ -2903,6 +2911,7 @@ script City {
             if change < 0.0 { headline = "Population falls by " + abs(change).fixed(0); }
             story = "The borough counted " + (Game.population - change).fixed(0) + " residents yesterday. Today the count stands at " + Game.population.fixed(0) + ".";
         } else if Game.resident_home_plot >= 0.0 && Game.resident_job_plot >= 0.0 && Game.resident_retired == 0.0 {
+            news_live_site = Game.resident_job_plot;
             headline = "A local commute";
             var workplace = "shop";
             if kind[Game.resident_job_plot] == WORKS { workplace = "workshop"; }
@@ -2927,6 +2936,7 @@ script City {
         var rank = 0.0;
         if city_number("borough.times.day", -1.0) == today() { rank = city_number("borough.times.rank", 0.0); }
         store_number(key + "rank", rank);
+        store_number(key + "site", news_live_site);
         store_number(key + "population", Game.population);
         store_number(key + "day", today());
         // Keep readers on the same printed date when midnight passes.
@@ -2945,6 +2955,26 @@ script City {
         } else if planning_pressed("news-back") || planning_pressed("news-close") {
             if planning_pressed("news-close") { Game.report = 0.0; }
             Game.news_open = 0.0;
+            return;
+        } else if Game.news_site >= 0.0 && planning_pressed("news-locate") {
+            // An old story points to the land even if the building has changed.
+            let site = Game.news_site;
+            let point = cell_position(site);
+            Game.planning_x = point.x;
+            Game.planning_z = point.z;
+            Game.planning_focus = 2.0;
+            Game.report = 0.0;
+            Game.news_open = 0.0;
+            if Game.planned == 0.0 && Game.painting == 0.0 {
+                Game.cursor_x = site % size;
+                Game.cursor_z = floor(site / size);
+                Game.tool = TOOL_LOOK;
+                Game.menu = MENU_NONE;
+                Game.map_menu = 0.0;
+                Game.registry_card = 0.0;
+                Game.resident_card = 0.0;
+                inspect(site);
+            }
             return;
         } else if planning_pressed("news-older") {
             Game.news_age = min(Game.news_history, Game.news_age + 1.0);
@@ -2968,15 +2998,18 @@ script City {
         var page: List<String> = [];
         if Game.news_age == 0.0 {
             page = news_page();
+            Game.news_site = news_live_site;
             Game.news_population = Game.population;
             Game.news_rank = 0.0;
             if city_number("borough.times.day", -1.0) == day { Game.news_rank = city_number("borough.times.rank", 0.0); }
         } else {
             let key = news_key(Game.news_day);
             Game.news_population = city_number(key + "population", 0.0);
+            Game.news_site = city_number(key + "site", -1.0);
             Game.news_rank = city_number(key + "rank", 0.0);
             for i in 0..5 { page.push(city_text(key + i.fixed(0), "")); }
         }
+        if Game.news_site < 0.0 || Game.news_site >= size * size || floor(Game.news_site) != Game.news_site { Game.news_site = -1.0; }
         let fields = ["news-date", "news-headline", "news-story", "news-brief", "news-stats"];
         for i in 0..fields.length { write(fields[i], page[i]); }
     }
@@ -5938,11 +5971,11 @@ script City {
             let result = reached.fixed(0) + " of " + signatures.fixed(0) + " signing households reached";
             store_text(petition_key(entry.number), result);
             tell(result, MOOD_GOOD);
-            news_lead(5.0, tool_name(tool) + " petition wins approval",
+            news_lead(5.0, entry.spine[0], tool_name(tool) + " petition wins approval",
                 "The $" + (before - Game.money).fixed(0) + " project at " + news_address(entry.spine[0]) + " reaches "
                 + reached.fixed(0) + " of " + signatures.fixed(0) + " signing households.");
         } else {
-            news_lead(3.0, "Council funds " + tool_name(tool).lowercase,
+            news_lead(3.0, entry.spine[0], "Council funds " + tool_name(tool).lowercase,
                 "Council spent $" + (before - Game.money).fixed(0) + " on the project at " + news_address(entry.spine[0]) + ". See Decisions for the approved plan.");
         }
         Game.planning_approved += 1.0;
@@ -6291,7 +6324,7 @@ script City {
         Game.planning_approved += 1.0;
         Game.can_undo = 0.0;
         planning_due = planning_now() + 120.0;
-        news_lead(2.0, planning_use_name(k) + " district approved",
+        news_lead(2.0, lots[0], planning_use_name(k) + " district approved",
             "The council set aside " + plural(lots.length, "tile") + " near " + news_address(lots[0]) + ". Construction now depends on demand and services.");
         decide_application(PLAN_APPROVED);
         planning_save_after_land = true;
@@ -6666,7 +6699,7 @@ script City {
         if Game.level >= 5.0 { Game.next_at = 0.0; }
         let grant = level_grant(Game.level);
         Game.money += grant;
-        news_lead(4.0, "Borough reaches " + level_name(Game.level) + " status",
+        news_lead(4.0, -1.0, "Borough reaches " + level_name(Game.level) + " status",
             "With " + Game.population.fixed(0) + " residents, the borough qualifies for a $" + grant.fixed(0) + " county grant.");
         Game.dialog = 1.0;
         cancel_paint();
@@ -6732,7 +6765,7 @@ script City {
         Game.money += reward;
         Game.goals_done += 1.0;
         let done = goal_words(Game.goal);
-        news_lead(1.0, "Borough earns $" + reward.fixed(0), "The town met its goal to " + done.lowercase + ".");
+        news_lead(1.0, -1.0, "Borough earns $" + reward.fixed(0), "The town met its goal to " + done.lowercase + ".");
         Game.goal += 1.0;
         show_goal();
         if Game.dialog == 0.0 { tell("Goal done: " + done.lowercase + ". +$" + reward.fixed(0), MOOD_GOOD); }

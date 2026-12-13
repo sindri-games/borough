@@ -267,7 +267,9 @@ The borough report shows daily tax income and upkeep alongside net cash flow.
 
 Choose **Report → News** to read today's edition. Earlier and Later step
 through the last seven completed days. Today returns to the live edition.
-Report switches back to the figures. Each region and each new town keeps
+For a story with a location, **Locate** takes you to the plot as it stands
+today. A pending build plan stays intact. Report switches back to the
+figures. Each region and each new town keeps
 its own archive, starting with the first midnight played after the update.
 
 The front page leads with a petition outcome, a new town level, public
