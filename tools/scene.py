@@ -74,7 +74,7 @@ def sun(sky=False):
     }
 
 
-def camera(distance=15.0, script=True, target=(0.0, 0.0), yaw=0, pitch=90, far=120.0):
+def camera(distance=15.0, original=False, script=True, target=(0.0, 0.0), yaw=0, pitch=90, far=120.0):
     yaw, pitch = math.radians(yaw), math.radians(pitch)
     level = math.cos(pitch) * distance
     position = (target[0] + math.sin(yaw) * level, math.sin(pitch) * distance,
@@ -83,7 +83,7 @@ def camera(distance=15.0, script=True, target=(0.0, 0.0), yaw=0, pitch=90, far=1
                                     "near": 0.5, "far": far}}
     if script:
         components["sindri.script"] = {"source": "scripts/camera.decay", "script": "CityCamera",
-                                       "properties": {"distance": distance}}
+                                       "properties": {"distance": distance, "original": original}}
     return {"id": "camera", "name": "Camera",
             "transform_3d": transform([round(v, 5) for v in position], yaw_pitch(yaw, pitch)),
             "components": components}
@@ -135,7 +135,7 @@ def game_scene(catalogue, classic=False):
     entities = [
         environment(sky=True),
         sun(sky=True),
-        camera(distance=28.0 if classic else 15.0, far=120.0 if classic else 400.0),
+        camera(original=classic, distance=28.0 if classic else 15.0, far=120.0 if classic else 400.0),
         model("planning-grid", f"models/grid/grid-{24 if classic else 48}.glb") | {"disabled": True},
         model("ground", "models/land/ground.glb", name="Ground"),
         {"id": "city", "name": "City", "components": {"sindri.script": {

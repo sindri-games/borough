@@ -33,11 +33,17 @@ VARIANTS = 4
 MATERIALS = {
     "plan-mint": Material("#b4ef8d"),
     "plan-ink": Material("#21492c"),
+    "bank": Material("#9fb350"),
+    "glint": Material("#fff9dc", emissive="#faefc2", strength=0.45),
+    "spark": Material("#ffbd36", emissive="#ffad24", strength=1.0),
+    "gull": Material("#33404a"),
+    "dusk": Material("#d48632", emissive="#ef9123", strength=0.4),
+    "blueprint": Material("#407272"),
     "grid": Material("#d3d192"),
-    "print-summer": Material("#ffffff"),
-    "print-spring": Material("#eaffee"),
-    "print-autumn": Material("#ffd6ad"),
-    "print-winter": Material("#e8f1ff"),
+    "print-summer": Material("#ffffff", alpha_cutoff=0.5),
+    "print-spring": Material("#eaffee", alpha_cutoff=0.5),
+    "print-autumn": Material("#ffd6ad", alpha_cutoff=0.5),
+    "print-winter": Material("#e8f1ff", alpha_cutoff=0.5),
     "grass": Material("#ffffff", 0.95),
     "grass-edge": Material("#5f8a4c", 0.95),
     "soil": Material("#8a6a4f", 0.95),
@@ -540,14 +546,20 @@ def cursor(mesh, material="cursor"):
         mesh.box(material, (0, 0.04, sx * 0.46), (0.98, 0.05, 0.06))
 
 
-def planned_home(mesh):
+def planned_home(mesh, zone="homes"):
     """A dotted house on mint paper for a street-facing home plan."""
-    mesh.box("plan-mint", (0, 0.02, 0), (0.97, 0.01, 0.97))
+    mesh.box("plan-mint" if zone == "homes" else f"lot-{zone}", (0, 0.02, 0), (0.97, 0.01, 0.97))
     for sign in (-1, 1):
         mesh.box("plan-ink", (sign * 0.48, 0.03, 0), (0.02, 0.005, 0.98))
         mesh.box("plan-ink", (0, 0.03, sign * 0.48), (0.98, 0.005, 0.02))
     outline = [(-0.25, 0.24), (0.25, 0.24), (0.25, -0.07), (0.32, -0.07),
                (0, -0.32), (-0.32, -0.07), (-0.25, -0.07), (-0.25, 0.24)]
+    if zone == "shops":
+        outline = [(-.23, .24), (.23, .24), (.23, -.03), (.32, -.03), (.23, -.24),
+                   (-.23, -.24), (-.32, -.03), (.23, -.03), (-.23, -.03), (-.23, .24)]
+    elif zone == "works":
+        outline = [(-.30, .22), (.30, .22), (.30, -.33), (.20, -.33), (.20, -.03),
+                   (.04, -.18), (.04, -.03), (-.13, -.18), (-.13, -.03), (-.30, -.18), (-.30, .22)]
     for (x, z), (u, v) in zip(outline, outline[1:]):
         length = math.hypot(u - x, v - z)
         count = max(1, round(length / 0.085))
@@ -556,6 +568,56 @@ def planned_home(mesh):
             mesh.box("plan-ink", (x + (u - x) * t, 0.031, z + (v - z) * t),
                      (length * 0.73 / count, 0.005, 0.022),
                      rotation=(0, math.degrees(math.atan2(z - v, u - x)), 0))
+
+
+def ripple(mesh):
+    """Broken rings leave the painted water visible between wavelets."""
+    for start, end, radius in ((10, 85, .27), (108, 170, .27), (213, 330, .24), (24, 112, .15)):
+        for angle in range(start, end, 12):
+            a = math.radians(angle)
+            mesh.box("glint", (radius * math.cos(a), .01, radius * math.sin(a)),
+                     (.018, .006, radius * .22), rotation=(0, -angle, 0))
+
+
+def glimmer(mesh):
+    for i in range(6):
+        angle = math.pi * i / 3
+        r = .38 if i % 2 else .49
+        x, z = math.cos(angle) * r, math.sin(angle) * r
+        for w, d in ((.045, .16), (.14, .042)):
+            mesh.box("spark" if i % 2 else "glint", (x, .025, z), (w, .008, d))
+
+
+def gull(mesh):
+    for sign in (-1, 1):
+        mesh.box("gull", (0, .02, sign * .086), (.055, .01, .18), rotation=(0, sign * 25, 0))
+        mesh.box("glint", (.012, .031, sign * .086), (.03, .008, .145), rotation=(0, sign * 25, 0))
+        mesh.box("gull", (.009, .02, sign * .215), (.032, .01, .13), rotation=(0, -sign * 34, 0))
+    mesh.box("glint", (0, .035, 0), (.18, .01, .04))
+
+
+def windows_lit(mesh):
+    for x in (-.19, .19):
+        mesh.box("dusk", (x, .01, .14), (.073, .01, .078))
+        for dx in (-.015, .015):
+            mesh.box("spark", (x + dx, .02, .14), (.018, .008, .052))
+
+
+def road_guide(mesh):
+    mesh.box("blueprint", (0, .025, 0), (.96, .01, .56))
+    for sign in (-1, 1):
+        mesh.box("plan-mint", (0, .028, sign * .37), (.96, .01, .16))
+    for x in (-.32, 0, .32):
+        mesh.box("glint", (x, .033, 0), (.15, .004, .025))
+
+
+def plan_corner(mesh):
+    # Exit east and south. Rotate this one piece to match the two legs.
+    mesh.box("plan-mint", (0, .018, 0), (.90, .01, .90))
+    mesh.box("blueprint", (.10, .025, 0), (.76, .01, .56))
+    mesh.box("blueprint", (0, .025, .38), (.56, .01, .20))
+    for x, z in ((0, 0), (.32, 0), (0, .32)):
+        mesh.box("glint", (x, .033, z), (.025, .004, .15) if z else (.15, .004, .025))
 
 
 def planning_grid(mesh, size):
@@ -910,6 +972,22 @@ def woods(mesh, r):
 def water(mesh, mask):
     """Continuous lake surface with shallow coves along the land edges."""
     mesh.box("water", (0, 0.004, 0), (1, 0.008, 1))
+    for i in range(4):
+        if mask & ((1 << i) | (1 << ((i + 1) % 4))):
+            continue
+        sx = 1 if i in (0, 1) else -1
+        sz = 1 if i in (1, 2) else -1
+        for material, inset, y in (("shallows", .21, .031), ("foam", .14, .032),
+                                   ("sand", .12, .033), ("bank", .052, .034)):
+            arc = []
+            for step in range(11):
+                angle = step * math.pi / 20
+                r = .44 - inset
+                arc.append((sx * (.06 + r * math.sin(angle)), y, sz * (.06 + r * math.cos(angle))))
+            tip = (sx * .5, y, sz * .5)
+            arc = [(sx * .06, y, sz * .5), *arc, (sx * .5, y, sz * .06)]
+            for left, right in zip(arc, arc[1:]):
+                mesh.polygon(material, [tip, left, right], (0, 0, 0))
     sides = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     for i, (dx, dz) in enumerate(sides):
         if mask & (1 << i):
@@ -1164,7 +1242,12 @@ def catalogue():
         items.append((f"lot-{zone}", "lots", lambda m, z=zone: lot(m, z)))
     items.append(("cursor", "ui", cursor))
     items.append(("cursor-bad", "ui", lambda m: cursor(m, "cursor-bad")))
+    items.extend([("ripple", "ui", ripple), ("glimmer", "ui", glimmer),
+                  ("gull", "ui", gull), ("windows-lit", "ui", windows_lit),
+                  ("plan-street", "ui", road_guide), ("plan-corner", "ui", plan_corner)])
     items.append(("plan-home", "ui", planned_home))
+    items.append(("plan-shop", "ui", lambda m: planned_home(m, "shops")))
+    items.append(("plan-works", "ui", lambda m: planned_home(m, "works")))
     for size in (24, 48):
         items.append((f"grid-{size}", "grid", lambda m, n=size: planning_grid(m, n)))
     items.append(("map-covered", "ui", lambda m: cursor(m, "map-covered")))
@@ -1249,6 +1332,11 @@ def illustration(name, folder):
         name, season = name.rsplit("-", 1)
     base = name.removesuffix("-alt")
     plate = PLATES.get(base)
+    if base in ("tree", "woods-1", "woods-2"):
+        if season == "autumn" and base != "woods-2":
+            plate = "nature-0"
+        if season == "winter":
+            plate = "nature-15"
     width = depth = 0.92
     height = 0.025
     flip = name.endswith("-alt")
@@ -1268,8 +1356,12 @@ def illustration(name, folder):
             if row != 2 and density > 1 and variant > 2:
                 column += 1
             plate = f"civic-{row * 4 + column}"
-            if density == 1 and variant > 2:
-                plate = f"land-{12 + row}"
+            if density == 1:
+                plate = f"village-{(0, 8, 12)[row] + variant - 1}"
+                flip = False
+            elif density == 2 and zone == "homes":
+                plate = f"village-{4 + variant - 1}"
+                flip = False
     if plate is None:
         return None
     if folder == "large":

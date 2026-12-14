@@ -3,9 +3,16 @@
 A small city builder for phones and desktops, made with the
 [Sindri](https://github.com/vardirhq/sindri-engine) engine.
 
+Choose **Grow a riverside village** to start with 32 residents, working
+utilities and a main street. Choose a region card to start small or revisit
+its saved town. The starter village uses the River Valley save slot.
+
 The illustrated map faces north. Pick Roads, Homes, Shops, Works or Parks
 from the bottom bar, drag a plan, then press Build to confirm the cost.
-Use two fingers to pan and pinch to zoom, or use WASD and Q/E. Choose
+Drag a road at least two tiles in each direction to preview a corner.
+**Flip bend** switches between the two routes before you spend anything.
+Use two fingers to pan and pinch to zoom, or use WASD and Q/E. The town
+hall button brings the camera back to town. Choose
 Council in Settings to let planners propose projects.
 
 Lay roads, zone land for homes, shops and works, and watch the borough grow

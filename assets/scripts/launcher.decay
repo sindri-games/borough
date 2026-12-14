@@ -3,6 +3,7 @@
 const HOLD_SECONDS: number = 0.5;
 
 script Launcher {
+    var offer_village: bool = false;
     var preferred: number = REGION_VALLEY;
     var primary: Entity = null;
     var choices: List<Entity> = [];
@@ -30,6 +31,8 @@ script Launcher {
             action = "Continue";
             status = "Your saved town";
         }
+        offer_village = preferred == REGION_VALLEY && !Save.has(prefix + "land");
+        if offer_village { action = "Grow a riverside village"; }
         if label != null { Ui.set_text(label, action); }
         if detail != null {
             if Save.has(prefix + "land") {
@@ -37,6 +40,7 @@ script Launcher {
                 let level = clamp(floor(Save.number(prefix + "level", 0.0)), 0.0, 5.0);
                 Ui.set_text(detail, region_name(preferred) + " · Year " + year.fixed(0) + " · " + level_name(level));
             }
+            else if offer_village { Ui.set_text(detail, "River Valley · Start with homes and shops"); }
             else { Ui.set_text(detail, status + " · the last region you chose"); }
         }
         Game.town_sheet = -1.0;
@@ -79,6 +83,9 @@ script Launcher {
             return;
         }
         if primary != null && (Ui.is_pressed(primary) || Input.Keyboard.just_pressed("Enter")) {
+            if offer_village {
+                Save.set_number(region_save_prefix(preferred) + "riverside", 1.0);
+            }
             open_region(preferred);
             return;
         }
@@ -94,6 +101,9 @@ script Launcher {
                 return;
             }
             if Ui.is_pressed(tile) {
+                if offer_village && region == REGION_VALLEY {
+                    Save.set_number(region_save_prefix(region) + "riverside", 0.0);
+                }
                 open_region(region);
                 return;
             }

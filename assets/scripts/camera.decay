@@ -23,10 +23,12 @@ script CityCamera {
     var comparing: bool = false;
     var compare_offset: number = 0.0;
 
+    @export let original: bool = false;
+
     fn start() {
         // The original town hall is northwest of centre. Keep its street
         // clear of the status strip on narrow and ultrawide screens.
-        if distance == 28.0 && (Viewport.aspect < 1.0 || Viewport.aspect > 2.0) {
+        if this.original && (Viewport.aspect < 1.0 || Viewport.aspect > 2.0) {
             target_x = -2.5;
             target_z = -3.5;
             distance = 15.0;
@@ -133,6 +135,23 @@ script CityCamera {
             distance = distance / Gesture.pinch;
         }
 
+        if Game.planning_panel == 0.0 && Game.settings_panel == 0.0 && Game.report == 0.0 && Game.dialog == 0.0 {
+            if Ui.is_pressed(World.find("zoom-in")) { distance *= 0.75; }
+            if Ui.is_pressed(World.find("zoom-out")) { distance /= 0.75; }
+            let reset = Input.Keyboard.just_pressed("Z");
+            if Ui.is_pressed(World.find("town-center")) || reset {
+                Game.resident_follow = 0.0;
+                Game.walk_follow = -1.0;
+                target_x = 0.0;
+                target_z = 0.0;
+                distance = 15.0;
+                if this.original {
+                    target_x = -2.5;
+                    target_z = -3.5;
+                    if reset { target_x = 0.0; target_z = 0.0; distance = 28.0; }
+                }
+            }
+        }
         var kx = 0.0;
         var ky = 0.0;
         if Input.Keyboard.is_down("D") { kx += 1.0; }

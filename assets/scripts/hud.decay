@@ -142,8 +142,13 @@ script Hud {
         let browsing = Game.tool == TOOL_LOOK && Game.commission == 0.0;
         let covered = Game.report > 0.0 || Game.planned > 0.0 || Game.painting > 0.0;
         show("planning-grid", !browsing && Game.planning_panel == 0.0 && Game.report == 0.0);
+        show("camera-tools", Game.dialog == 0.0 && Game.report == 0.0 && Game.settings_panel == 0.0
+            && Game.region_panel == 0.0 && Game.planning_panel == 0.0 && Game.inspected < 0.0
+            && Game.registry_card == 0.0 && Game.painting == 0.0);
         show("dock", !covered && Game.planning_panel == 0.0);
         mark("dock", "browsing", browsing);
+        mark("actions", "browsing", browsing);
+        mark("map-panel", "browsing", browsing);
         show("browse-build", browsing);
         for id in ["quick-homes", "quick-shops", "quick-works", "quick-parks"] {
             show(id, browsing && Game.planning_mode == 0.0);
@@ -227,7 +232,7 @@ script Hud {
                 legend = labels[Game.response_preview_map] + " · Blue faster · Green existing · Red no route";
             }
         }
-        if zoning_preview { legend = "Green direct · Blue second row · Pin needs road"; }
+        if zoning_preview { legend = "Symbol = street · Blue rim = back lot · Pin = no road"; }
         text("map-status-text", legend);
         let map_ids = ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school",
             "map-police", "map-fire", "map-green", "map-pollution", "map-growth", "map-traffic", "map-rush"];
@@ -283,6 +288,7 @@ script Hud {
         mark("actions", "undoing", undoing);
         show("plan-cancel", planning);
         show("plan-build", planning);
+        show("plan-turn", planning && Game.road_bend > 0.0);
         show("undo", undoing);
         mark("plan-build", "short", Game.plan_cost > Game.money);
         // Keep Undo above any open tray, including the map controls.

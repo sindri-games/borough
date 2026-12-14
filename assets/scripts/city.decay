@@ -485,6 +485,9 @@ state Game {
     var plan_pan: number = 0.0;
     var preview: number = 0.0;
     var planned: number = 0.0;
+    var ripples: number = 0.0;
+    var lit_homes: number = 0.0;
+    var road_bend: number = 0.0;
     var plan_cost: number = 0.0;
     // Placeable planned zone cells without road access after this plan.
     var plan_roadless: number = 0.0;
@@ -587,6 +590,14 @@ script City {
     @export let ridge_1: Prefab;
     @export let ridge_2: Prefab;
     @export let plan_home: Prefab;
+    @export let plan_shop: Prefab;
+    @export let plan_works: Prefab;
+    @export let plan_street: Prefab;
+    @export let plan_corner: Prefab;
+    @export let ripple: Prefab;
+    @export let glimmer: Prefab;
+    @export let gull: Prefab;
+    @export let windows_lit: Prefab;
     @export let map_covered: Prefab;
     @export let area_frame: Prefab;
     @export let map_new: Prefab;
@@ -767,6 +778,9 @@ script City {
     var marker: Entity = null;
     var area_outline: Entity = null;
     var area_refresh: number = 0.0;
+    var road_guides: List<Entity> = [];
+    var corner_guides: List<Entity> = [];
+    var reverse_bend: bool = false;
     var good_marks: List<Entity> = [];
     var map_cells: Map<number, Entity> = [:];
     var map_styles: List<number> = [];
@@ -1050,6 +1064,119 @@ script City {
     var street_props: Map<number, Entity> = [:];
     var street_styles: Map<number, number> = [:];
     var interface_clock: number = 0.0;
+    // Short-lived effects share a fixed number of models. The town clock
+    // can run at 3600x, but the animations still run in real seconds.
+    var sparks: List<Entity> = [];
+    var ages: List<number> = [];
+    var spark_slot: number = 0.0;
+    var waves: List<Entity> = [];
+    var birds: List<Entity> = [];
+    var lamps: List<Entity> = [];
+    var scenery_clock: number = 0.0;
+    var scenery_refresh: number = 0.0;
+    var last_center: number = -1.0;
+    var last_night: bool = false;
+
+    fn celebrate(c: number) {
+        if sparks.length < 10.0 {
+            sparks.push(World.spawn(this.glimmer));
+            ages.push(1.0);
+        }
+        let star = sparks[spark_slot];
+        star.transform.position = cell_position(c) + Vec3(0.0, 0.12, 0.0);
+        star.transform.scale = Vec3(0.2, 1.0, 0.2);
+        World.set_active(star, true);
+        ages[spark_slot] = 0.0;
+        spark_slot = (spark_slot + 1.0) % 10.0;
+    }
+
+    fn animate_builds(dt: number) {
+        for i in 0..sparks.length {
+            if ages[i] >= 1.0 { continue; }
+            let t = min(1.0, ages[i] + dt * 1.7);
+            ages[i] = t;
+            let star = sparks[i];
+            if t >= 1.0 { World.set_active(star, false); continue; }
+            let radius = 0.3 + 1.1 * (1.0 - (1.0 - t) * (1.0 - t));
+            star.transform.scale = Vec3(radius, 1.0, radius);
+            star.transform.position.y = 0.12 + t * 0.18;
+            star.transform.rotation = Quat(x: 0.0, y: sin(t * 0.34), z: 0.0, w: cos(t * 0.34));
+        }
+    }
+
+    // Water is fixed, so a moving camera only needs to look for new
+    // ripple locations after crossing a tile. Limit the work at overview.
+    fn refresh_scenery() {
+        let x = floor(Game.camera_target_x + size / 2.0);
+        let z = floor(Game.camera_target_z + size / 2.0);
+        let center = cell_of(x, z);
+        let night = Game.daylight < 0.4;
+        if center == last_center && last_night == night { return; }
+        last_center = center;
+        last_night = night;
+        var ripples = 0.0;
+        var lit = 0.0;
+        for row in max(0.0, z - 6.0)..min(size, z + 7.0) {
+            for col in max(0.0, x - 9.0)..min(size, x + 10.0) {
+                let c = cell_of(col, row);
+                if kind[c] == WATER && ripples < 12.0 && (col + row * 2.0) % 3.0 == 0.0 {
+                    if ripples == waves.length { waves.push(World.spawn(this.ripple)); }
+                    let wave = waves[ripples];
+                    wave.transform.position = cell_position(c) + Vec3(0.0, 0.08, 0.0);
+                    World.set_active(wave, true);
+                    ripples += 1.0;
+                }
+                if night && lit < 32.0 && kind[c] == HOMES && level[c] > 0.0
+                    && footprint[c] == 0.0 && has(c, HAS_POWER) && !construction.contains(c) {
+                    if lit == lamps.length { lamps.push(World.spawn(this.windows_lit)); }
+                    let light = lamps[lit];
+                    light.transform.position = cell_position(c) + Vec3(0.0, 0.055, 0.0);
+                    World.set_active(light, true);
+                    lit += 1.0;
+                }
+            }
+        }
+        for i in ripples..waves.length { World.set_active(waves[i], false); }
+        for i in lit..lamps.length { World.set_active(lamps[i], false); }
+        Game.ripples = ripples;
+        Game.lit_homes = lit;
+    }
+
+    fn animate_scenery(dt: number) {
+        if Game.speed > 0.0 { scenery_clock += dt; }
+        scenery_refresh -= dt;
+        if scenery_refresh <= 0.0 {
+            refresh_scenery();
+            scenery_refresh = 0.4;
+        }
+        for i in 0..Game.ripples {
+            let wave = waves[i];
+            let phase = (scenery_clock * 0.38 + i * 0.37) % 1.0;
+            let span = 0.08 + 0.94 * phase;
+            wave.transform.scale = Vec3(span, 1.0, span * 0.52);
+            wave.transform.position.y = 0.08 - max(0.0, phase - 0.82) * 0.60;
+        }
+        // A staggered flock glides along the water every half minute.
+        let flight = (scenery_clock + 4.0) % 32.0;
+        let visible = flight < 14.0 && Game.daylight > 0.4 && Game.camera_distance < 42.0;
+        if !visible {
+            for bird in birds { World.set_active(bird, false); }
+            return;
+        }
+        while birds.length < 3.0 { birds.push(World.spawn(this.gull)); }
+        for i in 0..birds.length {
+            let bird = birds[i];
+            World.set_active(bird, true);
+            let beat = sin(scenery_clock * 7.5 + i * 1.6);
+            let spread = 0.63 + 0.19 * beat;
+            bird.transform.scale = Vec3(0.75, 1.0, spread);
+            let east = flight * 2.4 - 17.0 - i * 0.49;
+            let north = -0.18 * east + sin(flight * 0.61 + i * 0.41) * 0.53 + sin(i * 4.0) * 0.56;
+            bird.transform.position = Vec3(east, 0.72 + beat * 0.035, north);
+        }
+    }
+
+    var riverside: bool = false;
     var batching: bool = false;
 
     fn start() {
@@ -1177,7 +1304,11 @@ script City {
         Game.preview = 0.0;
         Game.planned = 0.0;
         Game.plan_cost = 0.0;
+        Game.road_bend = 0.0;
+        reverse_bend = false;
         Game.painted = 0.0;
+        Game.lit_homes = 0.0;
+        Game.ripples = 0.0;
         Game.can_undo = 0.0;
         Game.dialog = 0.0;
         Game.report = 0.0;
@@ -1233,6 +1364,7 @@ script City {
         } else {
             sync_season();
             if !this.classic {
+                riverside = Game.world_region == REGION_VALLEY && city_number("borough.riverside", 0.0) > 0.0 && !save_locked;
                 read_planning(0.0);
                 save_planning();
                 if Game.world_seed <= 0.0 && !save_locked {
@@ -1264,6 +1396,8 @@ script City {
             continue_recount();
             return;
         }
+        animate_builds(dt);
+        animate_scenery(dt);
         update_area(dt);
         if handle_region_controls() { return; }
         if handle_settings() { return; }
@@ -1313,6 +1447,12 @@ script City {
     // --- Buttons and keys -------------------------------------------------------
 
     fn handle_buttons() {
+        if Game.road_bend > 0.0 && Game.planned > 0.0 && planning_pressed("plan-turn") {
+            reverse_bend = !reverse_bend;
+            plan();
+            Game.planned = line.length;
+            tell_plan();
+        }
         if browse_build_button != null && Ui.is_pressed(browse_build_button) {
             Game.inspected = -1.0;
             if Game.planning_mode > 0.0 {
@@ -1802,6 +1942,8 @@ script City {
         Game.preview = 0.0;
         Game.planned = 0.0;
         Game.plan_cost = 0.0;
+        Game.road_bend = 0.0;
+        reverse_bend = false;
         Game.plan_roadless = 0.0;
         Game.plan_smoke = 0.0;
         Game.plan_direct = 0.0;
@@ -1833,7 +1975,17 @@ script City {
             || tool == TOOL_CLEAR || tool == TOOL_TREE;
     }
 
-    // The cells the press covers now: a line along the longer axis, a
+    // Follow both axes for a deliberate diagonal street drag. Ignore
+    // one tile of lateral drift to keep straight roads easy on a phone.
+    fn street_segment(x: number, z: number, tx: number, tz: number) {
+        let dx = clamp(tx - x, -1.0, 1.0);
+        let dz = clamp(tz - z, -1.0, 1.0);
+        for step in 1..(abs(tx - x) + abs(tz - z) + 1.0) {
+            line.push(cell_of(x + dx * step, z + dz * step));
+        }
+    }
+
+    // The cells the press covers now: a street following the drag, a
     // rectangle, or the one cell under the finger.
     fn plan() {
         line = [];
@@ -1865,21 +2017,18 @@ script City {
             if ex < sx { fx = ox; }
             if ez < sz { fz = oz; }
             plan_end = cell_of(fx, fz);
-        } else if abs(ex - sx) >= abs(ez - sz) {
-            var step = 1.0;
-            if ex < sx { step = -1.0; }
-            var x = sx;
-            for i in 0..(abs(ex - sx) + 1.0) {
-                if line.length < size { line.push(cell_of(x, sz)); }
-                x += step;
-            }
         } else {
-            var step = 1.0;
-            if ez < sz { step = -1.0; }
-            var z = sz;
-            for i in 0..(abs(ez - sz) + 1.0) {
-                if line.length < size { line.push(cell_of(sx, z)); }
-                z += step;
+            line.push(start_cell);
+            Game.road_bend = 0.0;
+            let turn = abs(ex - sx) >= 2.0 && abs(ez - sz) >= 2.0;
+            var across = abs(ex - sx) >= abs(ez - sz);
+            if turn && reverse_bend { across = !across; }
+            if across {
+                street_segment(sx, sz, ex, sz);
+                if turn { street_segment(ex, sz, ex, ez); Game.road_bend = 1.0; }
+            } else {
+                street_segment(sx, sz, sx, ez);
+                if turn { street_segment(sx, ez, ex, ez); Game.road_bend = 2.0; }
             }
         }
         if Game.tool == TOOL_HOSPITAL { plan_end = end_cell; }
@@ -1921,7 +2070,42 @@ script City {
     }
 
     // Red marks cells the tool skips. Valid zones show their forecast road access.
+    fn clear_road_guides() {
+        for guide in road_guides { World.set_active(guide, false); }
+        for guide in corner_guides { World.set_active(guide, false); }
+    }
+
+    fn guide_road(i: number, c: number) {
+        while road_guides.length <= i {
+            let extra = World.spawn(this.plan_street);
+            World.set_active(extra, false);
+            road_guides.push(extra);
+        }
+        let guide = road_guides[i];
+        let prev = line[max(0.0, i - 1.0)];
+        let next = line[min(i + 1.0, line.length - 1.0)];
+        let vertical = abs(next - c) == size || (next == c && abs(prev - c) == size);
+        guide.transform.rotation = Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0);
+        if vertical { guide.transform.rotation = Quat(x: 0.0, y: 0.70710678, z: 0.0, w: 0.70710678); }
+        if abs(next - prev) == size + 1.0 || abs(next - prev) == size - 1.0 {
+            if corner_guides.length == 0.0 { corner_guides.push(World.spawn(this.plan_corner)); }
+            let corner = corner_guides[0];
+            let east = prev == c + 1.0 || next == c + 1.0;
+            let south = prev == c + size || next == c + size;
+            corner.transform.rotation = Quat(x: 0.0, y: 0.0, z: 0.0, w: 1.0);
+            if east && !south { corner.transform.rotation = Quat(x: 0.0, y: 0.70710678, z: 0.0, w: 0.70710678); }
+            if !east && !south { corner.transform.rotation = Quat(x: 0.0, y: 1.0, z: 0.0, w: 0.0); }
+            if !east && south { corner.transform.rotation = Quat(x: 0.0, y: -0.70710678, z: 0.0, w: 0.70710678); }
+            corner.transform.position = cell_position(c) + Vec3(0.0, 0.046, 0.0);
+            World.set_active(corner, true);
+            return;
+        }
+        guide.transform.position = cell_position(c) + Vec3(0.0, 0.046, 0.0);
+        World.set_active(guide, true);
+    }
+
     fn show_preview() {
+        clear_road_guides();
         preview_money = Game.money;
         Game.plan_roadless = 0.0;
         Game.plan_smoke = 0.0;
@@ -1944,12 +2128,15 @@ script City {
             let good = good_marks[i];
             let bad = bad_marks[i];
             var white = ok;
+            if Game.tool == TOOL_ROAD && ok && reason == "" {
+                guide_road(i, c);
+                white = false;
+            }
             if zoning && ok && reason == "" {
                 if zone == HOMES && has(c, HAS_SMOKE) { Game.plan_smoke += 1.0; }
                 let access = planned_road_distance(c);
                 if access == 1.0 {
-                    zone_preview_styles[c] = 1.0;
-                    if zone == HOMES { zone_preview_styles[c] = 7.0; }
+                    zone_preview_styles[c] = 7.0 + zone - HOMES;
                     Game.plan_direct += 1.0;
                     white = false;
                 } else if access == 2.0 {
@@ -1993,6 +2180,7 @@ script City {
     }
 
     fn hide_preview() {
+        clear_road_guides();
         for i in 0..MOST {
             World.set_active(good_marks[i], false);
             World.set_active(bad_marks[i], false);
@@ -2207,6 +2395,7 @@ script City {
             spent += cost;
             done += 1.0;
             set_cell(c, kind_of(tool));
+            if tool != TOOL_CLEAR && done <= 10.0 { celebrate(c); }
         }
         batching = false;
         if done > 0.0 {
@@ -2281,6 +2470,7 @@ script City {
         Game.painted += 1.0;
         count();
         save();
+        celebrate(anchor);
         tell("Built a hospital.", MOOD_GOOD);
     }
 
@@ -2351,7 +2541,8 @@ script City {
         Game.plan_cost = cost;
         var replaces = false;
         for c in line {
-            if refusal(c, Game.tool) == "" && is_zone(kind[c]) && level[owner(c)] > 0.0 { replaces = true; }
+            if refusal(c, Game.tool) == "" && kind[c] != EMPTY && kind[c] != TREES
+                && (!is_zone(kind[c]) || level[owner(c)] > 0.0) { replaces = true; }
         }
         var words = plural(cells, noun(Game.tool)) + " · $" + cost.fixed(0);
         if Game.tool == TOOL_HOSPITAL { words = "Hospital (2 x 2) · $" + cost.fixed(0); }
@@ -2373,7 +2564,7 @@ script City {
         }
         if Game.tool == TOOL_HOSPITAL && hospital_problem() != "" { tell(hospital_problem(), MOOD_WARN); return; }
         if cost > Game.money { tell(words + " (you have $" + Game.money.fixed(0) + ")", MOOD_WARN); }
-        else if Game.plan_roadless > 0.0 || Game.plan_smoke > 0.0 { tell(words, MOOD_WARN); }
+        else if replaces || Game.plan_roadless > 0.0 || Game.plan_smoke > 0.0 { tell(words, MOOD_WARN); }
         else { tell(words, MOOD_FINE); }
     }
 
@@ -2581,9 +2772,8 @@ script City {
         if construction.contains(c) {
             if construction[c] < FOUNDATION_SECONDS { made = World.spawn(this.site_foundation); }
             else { made = World.spawn(this.site_scaffold); }
-            // Wide sites are rotated by large_facing for a north-south footprint.
-            if footprint[c] > 0.0 { made.transform.scale.x = 2.0; }
-            if footprint[c] == 3.0 { made.transform.scale.z = 2.0; }
+            if footprint[c] == 1.0 || footprint[c] == 3.0 { made.transform.scale.x = 2.0; }
+            if footprint[c] == 2.0 || footprint[c] == 3.0 { made.transform.scale.z = 2.0; }
         } else if k == HOSPITAL { made = World.spawn(this.hospital_square); }
         else if k == ROAD {
             made = World.spawn(road_prefab(road_mask(c)));
@@ -3811,6 +4001,8 @@ script City {
                 if style > 0.0 {
                     var marker: Entity = null;
                     if style == 7.0 { marker = World.spawn(this.plan_home); }
+                    else if style == 8.0 { marker = World.spawn(this.plan_shop); }
+                    else if style == 9.0 { marker = World.spawn(this.plan_works); }
                     else if style == 1.0 { marker = World.spawn(this.map_covered); }
                     else if style == 2.0 { marker = World.spawn(this.cursor_bad); }
                     else if style == 3.0 { marker = World.spawn(this.map_new); }
@@ -3963,6 +4155,7 @@ script City {
     }
 
     fn finish_count() {
+        last_center = -1.0;
         walk_routes = [:];
         walk_route_trees = [:];
         walk_visible = [];
@@ -4227,8 +4420,8 @@ script City {
             if footprint[c] == 2.0 { z -= 0.48; }
             if footprint[c] == 3.0 { x *= 2.0; z *= 2.0; }
         } else {
-            if level[c] == 2.0 { x = 0.01; z = -0.39; }
-            if style % 2.0 == 0.0 { x = -x; }
+            if level[c] == 1.0 { x = 0.24; }
+            else if style % 2.0 == 1.0 { x = -x; }
         }
         return Vec3(x, 0.08, z);
     }
@@ -7181,6 +7374,36 @@ script City {
         count();
     }
 
+    // A playable village in the Valley slot. The normal save path takes
+    // over after generation, so subsequent visits keep every edit.
+    fn found_village() {
+        // A tributary curves along the high street and joins the valley river.
+        for z in 0..40 {
+            let bank = 29.0 + round(sin(z * 0.38) + 0.6 * cos(z * 0.63));
+            for x in bank..(bank + 2.0) {
+                kind[cell_of(x, z)] = WATER;
+            }
+            if z % 3.0 != 1.0 { kind[cell_of(bank + 2.0, z)] = TREES; }
+            if bank >= 29.0 && z % 4.0 < 2.0 { kind[cell_of(bank - 1.0, z)] = TREES; }
+        }
+        // Each row starts at x=18. Keep a clear westward extension,
+        // double-fronted shops and an open stretch for the first new lots.
+        let blocks = ["**...*..**", "*..*....*.", "...HHSSTW.", "..RRRRRRR*", ".HSRSPCHR*",
+                      "RRRRRRRRR.", "...RHHRA..", "...RHHRF.*", "...RRRR...", "*...P...*."];
+        let key = ".RHSWPTCAF*";
+        let uses = [EMPTY, ROAD, HOMES, SHOPS, WORKS, PARK, TOWER, TOWN_HALL, PLAZA, WIND, TREES];
+        for row in 0..blocks.length {
+            for col in 0..blocks[row].length {
+                let c = cell_of(18.0 + col, 18.0 + row);
+                let k = uses[key.find(blocks[row].slice(col, col + 1.0))];
+                kind[c] = k;
+                if is_zone(k) { level[c] = 1.0; }
+            }
+        }
+        Game.level = 1.0;
+        Game.goal = 8.0;
+    }
+
     // Both map layouts reserve dry ground for the initial civic frontage.
     fn lay_starter_street() {
         let middle = size / 2.0;
@@ -7217,6 +7440,8 @@ script City {
             if elapsed >= CONSTRUCTION_SECONDS {
                 construction.remove(c);
                 remodel(c);
+                celebrate(c);
+                last_center = -1.0;
                 smoke_refresh = 0.0;
                 if Game.inspected == c { inspect(c); }
                 continue;
@@ -9590,7 +9815,8 @@ script City {
             }
             recount_cursor = last;
             if last == size * size {
-                lay_starter_street();
+                if riverside { found_village(); }
+                else { lay_starter_street(); }
                 recount_cursor = 0.0;
                 recount_phase = RESTORE_MODELS;
             }
@@ -9671,7 +9897,8 @@ script City {
             print("Borough opened");
         }
         if Game.restored == 0.0 && !this.classic && save_pending {
-            tell("Welcome to " + region_name(Game.world_region) + ".", MOOD_GOOD);
+            if riverside { tell("Try zoning homes along the west end of Main Street.", MOOD_GOOD); }
+            else { tell("Welcome to " + region_name(Game.world_region) + ".", MOOD_GOOD); }
             show_goal();
         }
         if Game.inspected >= 0.0 { inspect(Game.inspected); }
@@ -9696,7 +9923,7 @@ script City {
 
     fn show_cursor() {
         if marker == null { return; }
-        World.set_active(marker, Game.painting == 0.0 && Game.planned == 0.0);
+        World.set_active(marker, Game.tool != TOOL_LOOK && Game.painting == 0.0 && Game.planned == 0.0);
         marker.transform.position = cell_position(cell_of(Game.cursor_x, Game.cursor_z));
     }
 

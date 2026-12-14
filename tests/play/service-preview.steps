@@ -21,7 +21,7 @@ expect:overlay_existing=0
 click:plan-build
 expect:plants=1
 expect:overlay_new=0
-move:720,470
+move:796,427
 down
 up
 wait:0.1

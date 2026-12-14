@@ -1,6 +1,8 @@
 # A coal plant pollutes homes downwind. The same distance on the upwind
 # side is clear. Clearing the source removes its plume and pollution.
 wait:0.2
+# Centre the same map cells on every viewport.
+key:Z
 key:P
 key:Digit4
 key:Enter

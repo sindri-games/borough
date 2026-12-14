@@ -822,6 +822,11 @@
 }
 
 /* Over an open tray instead of over the dock. */
+@media (min-width: 761px) and (min-height: 461px) {
+    .actions.browsing { y: 128px; }
+    .map-panel.browsing { y: 150px; }
+    .actions.browsing.map-raised { y: 224px; }
+}
 .actions.raised { y: 178px; }
 .actions.map-raised { y: 192px; }
 .actions.planning { y: 34px; }
@@ -1730,8 +1735,38 @@
 .dock.browsing .shortcut:hover, .dock.browsing .browse-build:hover { background: #c7e899; }
 @media (max-width: 760px) {
     .dock.browsing { height: 64px; y: 40px; padding: 3px; gap: 0px; }
-    .dock.browsing .tool { width: min(75px, calc(14vw - 2px)); height: 54px; }
-    .dock.browsing .tool-label { width: min(75px, calc(14vw - 2px)); font-size: 10px; height: 14px; line-height: 14px; }
+    .dock.browsing .tool { width: max(44px, min(75px, calc(14vw - 2px))); height: 54px; }
+    .dock.browsing .tool-label { width: max(44px, min(75px, calc(14vw - 2px))); font-size: 10px; height: 14px; line-height: 14px; }
     .dock.browsing .tool-icon { width: 24px; height: 24px; }
     .print-icon { width: min(42px, 12vw); height: 26px; }
+}
+
+/* Camera controls stay within thumb reach at any zoom. */
+.camera-tools {
+    anchor: right; x: -39px; y: 0px; width: 50px; height: 142px;
+    display: flex; direction: column; align-items: center; justify-content: center;
+    gap: 2px; border-radius: 18px;
+}
+.camera-button {
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    border-radius: 12px; background: transparent;
+}
+.camera-button:hover { background: var(--well); }
+.camera-button:active { background: var(--accent-soft); }
+.camera-glyph { width: auto; height: 30px; line-height: 30px; font-size: 24px; font-weight: bold; }
+.camera-icon { width: 24px; height: 24px; tint: var(--accent-dark); }
+.item-art { width: 25px; height: 25px; }
+.print-square { width: 40px; height: 40px; }
+@media (max-width: 760px) {
+    .camera-tools { x: -31px; }
+    .print-square { width: 27px; height: 27px; }
+    .actions.planning { gap: 4px; }
+    .actions.planning .action { padding: 0px 8px; gap: 4px; }
+}
+@media (max-height: 460px) {
+    .dock.browsing { height: 68px; y: 40px; }
+    .dock.browsing .tool { height: 56px; padding: 1px 0px; }
+    .dock.browsing .tool-label { font-size: 12px; height: 16px; line-height: 16px; }
+    .dock.browsing .tool-icon, .print-square { width: 30px; height: 30px; }
+    .print-icon { width: 48px; height: 30px; }
 }

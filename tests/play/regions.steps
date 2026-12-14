@@ -28,6 +28,7 @@ key:P
 # New towns allow direct construction.
 expect:planning_mode=0
 key:Digit6
+key:Digit6
 expect:tool=16
 set:cursor_x=5
 set:cursor_z=24
@@ -64,6 +65,7 @@ key:V
 wait:0.1
 shot:lake-country
 key:P
+key:Digit6
 key:Digit6
 set:cursor_x=47
 set:cursor_z=24

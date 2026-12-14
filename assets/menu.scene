@@ -5985,7 +5985,7 @@
       "name": "launcher-rule-text",
       "components": {
         "sindri.ui.text": {
-          "text": "Start a new town",
+          "text": "Choose a region",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -6108,7 +6108,7 @@
       "name": "launcher-valley-picture",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/regions/valley.png",
+          "texture": "textures/postcards/valley.png",
           "tint": [
             1,
             1,
@@ -6217,7 +6217,7 @@
       "name": "launcher-coast-picture",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/regions/coast.png",
+          "texture": "textures/postcards/coast.png",
           "tint": [
             1,
             1,
@@ -6326,7 +6326,7 @@
       "name": "launcher-lakes-picture",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/regions/lakes.png",
+          "texture": "textures/postcards/lakes.png",
           "tint": [
             1,
             1,
@@ -6435,7 +6435,7 @@
       "name": "launcher-original-picture",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/regions/original.png",
+          "texture": "textures/postcards/original.png",
           "tint": [
             1,
             1,
@@ -6793,7 +6793,7 @@
       "name": "launcher-town-picture-valley",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/regions/valley.png",
+          "texture": "textures/postcards/valley.png",
           "tint": [
             1,
             1,
@@ -6817,7 +6817,7 @@
       "name": "launcher-town-picture-coast",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/regions/coast.png",
+          "texture": "textures/postcards/coast.png",
           "tint": [
             1,
             1,
@@ -6841,7 +6841,7 @@
       "name": "launcher-town-picture-lakes",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/regions/lakes.png",
+          "texture": "textures/postcards/lakes.png",
           "tint": [
             1,
             1,
@@ -6865,7 +6865,7 @@
       "name": "launcher-town-picture-original",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/regions/original.png",
+          "texture": "textures/postcards/original.png",
           "tint": [
             1,
             1,
