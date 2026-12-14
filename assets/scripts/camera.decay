@@ -20,6 +20,8 @@ script CityCamera {
     var last_x: number = 0.0;
     var last_y: number = 0.0;
     var was_following: bool = false;
+    var comparing: bool = false;
+    var compare_offset: number = 0.0;
 
     fn update(dt: number) {
         if Game.region_panel > 0.0 { return; }
@@ -30,6 +32,11 @@ script CityCamera {
             farthest = clamp(122.0 / max(0.25, Viewport.aspect), 112.0, 310.0);
             zoom_rate = 24.0;
         }
+        if comparing && Game.planning_panel == 0.0 {
+            target_x -= compare_offset;
+            target_z -= compare_offset;
+            comparing = false;
+        }
         if Game.region_overview > 0.0 {
             Game.region_overview = 0.0;
             Game.resident_follow = 0.0;
@@ -39,6 +46,7 @@ script CityCamera {
             distance = farthest;
         }
         if Game.planning_focus > 0.0 {
+            comparing = false;
             let power_site = Game.planning_focus == 2.0;
             Game.planning_focus = 0.0;
             Game.resident_follow = 0.0;
@@ -51,8 +59,19 @@ script CityCamera {
             } else if Viewport.aspect < 1.0 {
                 distance = max(16.0, 12.0 + Game.planning_span * 2.0);
                 if has_wider_preview { distance = min(farthest, max(distance, 13.0 + Game.planning_span * 3.0)); }
-                target_x = Game.planning_x + distance * 0.14;
-                target_z = Game.planning_z + distance * 0.14;
+                var offset = distance * 0.14;
+                if Game.planning_public > 0.0 && Game.planning_options > 1.0 {
+                    // Leave the top strip and bottom sheet clear. At 32°
+                    // vertical FOV the usable portrait band is about 1/5
+                    // of the screen, centered near 20% of its height.
+                    comparing = true;
+                    distance = min(farthest * 2.5, max(distance, Game.planning_diagonal * 7.4));
+                    if Game.world_size > ORIGINAL_SIZE { distance = min(distance, farthest); }
+                    offset = distance * 0.168;
+                    compare_offset = offset;
+                }
+                target_x = Game.planning_x + offset;
+                target_z = Game.planning_z + offset;
             } else {
                 distance = max(12.0, 8.0 + Game.planning_span * 1.75);
                 var offset = distance * Viewport.aspect * 0.115;
@@ -132,9 +151,14 @@ script CityCamera {
             if !was_following { distance = min(distance, 12.0); }
         }
         was_following = following;
+        var margin = 0.0;
+        if comparing {
+            margin = compare_offset;
+            if Game.world_size <= ORIGINAL_SIZE { farthest = farthest * 2.5; }
+        }
         distance = clamp(distance, NEAREST, farthest);
-        target_x = clamp(target_x, -half_land, half_land);
-        target_z = clamp(target_z, -half_land, half_land);
+        target_x = clamp(target_x, -half_land, half_land + margin);
+        target_z = clamp(target_z, -half_land, half_land + margin);
 
         Game.camera_target_x = target_x;
         Game.camera_target_z = target_z;

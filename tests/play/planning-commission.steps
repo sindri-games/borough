@@ -28,6 +28,7 @@ click:planning-record-0
 expect:planning_public=1
 expect:planning_kind=1
 expect:planning_ready=1
+expect:planning_street_shape=1
 shot:street-request
 click:planning-approve
 expect:roads>=6

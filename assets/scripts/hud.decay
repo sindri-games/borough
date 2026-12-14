@@ -71,7 +71,7 @@ script Hud {
     }
 
     fn show_stats() {
-        show("meeting-pill", Game.meeting_sitting > 0.0 && Game.speed == 0.0);
+        show("meeting-pill", Game.meeting_sitting > 0.0 && Game.speed == 0.0 && !comparing_sites());
         text("stat-money-value", money_text(true));
         mark("stat-money", "danger", Game.money < 0.0);
         text("stat-pop-value", Game.population.fixed(0));
@@ -295,6 +295,11 @@ script Hud {
 
     // A message shows for a few seconds; a new one, even with the same words,
     // shows afresh and replays the toast's flash.
+    fn comparing_sites() -> bool {
+        return Viewport.aspect < 1.0 && Game.planning_panel > 0.0 && Game.planning_public > 0.0
+            && Game.planning_options > 1.0 && Game.planning_status == 1.0;
+    }
+
     fn show_toast(dt: number) {
         if toast == null { return; }
         if Game.toast_serial != seen_serial {
@@ -309,7 +314,9 @@ script Hud {
         }
         if toast_left > 0.0 { toast_left -= dt; }
         let needed = toast_left > 0.0 || (Game.planned > 0.0 && (Game.plan_roadless > 0.0 || Game.plan_smoke > 0.0));
-        World.set_active(toast, needed && Game.report == 0.0);
+        // The agenda already shows the project count. Keep warnings visible.
+        let quiet = comparing_sites() && Game.toast_mood != MOOD_WARN;
+        World.set_active(toast, needed && Game.report == 0.0 && !quiet);
         mark("map-status", "under-toast", needed);
     }
 
@@ -421,7 +428,11 @@ script Hud {
         var title = "Planning office";
         var subtitle = "Sandbox · you zone the land yourself";
         if governed {
-            title = "Council meeting";
+            title = "Council";
+            if Game.meeting_sitting > 0.0 {
+                title = "Council meeting";
+                if comparing_sites() && Game.speed == 0.0 { title = "Council · Paused"; }
+            }
             let hour = Game.meeting_hour.padded(2) + ":00";
             let today = registry_day_ordinal(Game.year, Game.month, Game.day) + 1.0;
             if Game.meeting_count == 0.0 { subtitle = "The council first sits at " + hour; }
@@ -442,6 +453,10 @@ script Hud {
         show("planning-workspace", !rules);
         show("planning-meet", governed && Game.planning_loading == 0.0);
         show("planning-notes", governed);
+        var meet = "Call meeting";
+        if Game.planning_public_count > 0.0 { meet = "New meeting"; }
+        if Game.meeting_confirm > 0.0 { meet = "Confirm"; }
+        text("planning-meet-label", meet);
 
         text("planning-inbox-label", "Agenda · " + Game.planning_inbox_count.fixed(0));
         text("planning-districts-label", "Districts · " + Game.planning_district_count.fixed(0));
@@ -499,20 +514,25 @@ script Hud {
         show_option("a", Game.planning_icon_a, Game.planning_mood_a);
         show_option("b", Game.planning_icon_b, Game.planning_mood_b);
         mark("planning-option-a", "ready", Game.planning_ready > 0.0);
+        let review_power = pending && !project && Game.planning_blocked_by > 0.0;
         var approve = "Approve";
-        var counter = "Reduce";
+        if Game.planning_ready == 0.0 { approve = "Blocked"; }
+        if review_power { approve = "View plan"; }
+        var counter = "Shrink";
         var decline = "Decline";
         if project {
             approve = "Build";
             if Game.planning_options > 1.0 { approve = "Build A"; }
             counter = "Build B";
-            decline = "Not now";
+            decline = "Defer";
+            if Game.planning_ready == 0.0 { approve = "Blocked"; }
+            if Game.planning_can_trim == 0.0 { counter = "Blocked"; }
         }
         text("planning-approve-label", approve);
         text("planning-counter-label", counter);
         text("planning-decline-label", decline);
         show("planning-decline", pending);
-        mark("planning-approve", "unavailable", Game.planning_ready == 0.0);
+        mark("planning-approve", "unavailable", Game.planning_ready == 0.0 && !review_power);
         mark("planning-counter", "unavailable", Game.planning_can_trim == 0.0);
 
         var policy = "Review";
