@@ -117,6 +117,15 @@ def hud():
     # itself to its own screen edge (the outermost declared anchor wins).
     root = t.add("hud", ["hud"], {"sindri.script": {"source": "scripts/hud.decay", "script": "Hud"}})
 
+    camera = t.add("camera-tools", ["camera-tools", "card"], box(), root, 1)
+    for key, label, glyph in (("zoom-in", "Zoom in", "+"), ("town-center", "Find town hall", ""),
+                              ("zoom-out", "Zoom out", "−")):
+        control = t.add(key, ["camera-button"], with_button(box(), label), camera, 2)
+        if glyph:
+            t.add(key + "-glyph", ["camera-glyph"], text(glyph), control, 3)
+        else:
+            t.add(key + "-icon", ["camera-icon"], image("hall"), control, 3)
+
     # --- Status strip: what matters while looking at the city --------------------
     # The strip and, under it, the pill that says the council is sitting: a
     # column at the top, to the left on a desk and centred on a phone.
@@ -336,13 +345,17 @@ def hud():
     t.add("settings-home-label", ["settings-value-label"], text("Title menu"), home, 4)
 
     # --- Trays: a category's buildings, over the dock -------------------------------
+    pictures = {"homes": "village-0", "shops": "village-8", "works": "village-12",
+                "power": "civic-11", "wind": "land-7", "tower": "land-6", "clinic": "civic-12",
+                "hospital": "civic-12", "school": "civic-13", "police": "civic-14", "fire": "civic-15",
+                "park": "land-10", "playground": "land-8", "plaza": "land-9", "tree": "land-1"}
     for menu, items in TRAYS.items():
         tray = t.add(f"tray-{menu}", ["tray", "card", menu], box(), root, 1, disabled=True, lift=100)
         for key, label, icon, cost, wants, opens in items:
             item = t.add(f"item-{key}", ["item", key], with_button(box(), label), tray, 2)
             # A locked item shows a padlock where its icon goes and the level
             # that opens it where its price goes.
-            t.add(f"item-{key}-icon", ["item-icon"], image(icon), item, 3)
+            t.add(f"item-{key}-icon", ["item-art"], image(f"textures/atlas/{pictures[key]}.png"), item, 3)
             if opens:
                 t.add(f"item-{key}-lock", ["item-lock"], image("lock"), item, 3, disabled=True)
             t.add(f"item-{key}-label", ["item-label"], text(label), item, 3)
@@ -378,6 +391,8 @@ def hud():
     cancel = t.add("plan-cancel", ["action", "cancel"], with_button(box(), "Cancel"), actions, 2)
     t.add("plan-cancel-icon", ["action-icon"], image("close"), cancel, 3)
     t.add("plan-cancel-label", ["action-label"], text("Cancel"), cancel, 3)
+    turn = t.add("plan-turn", ["action"], with_button(box(), "Swap street corner"), actions, 2, disabled=True)
+    t.add("plan-turn-label", ["action-label"], text("Flip bend"), turn, 3)
     build = t.add("plan-build", ["action", "build"], with_button(box(), "Build"), actions, 2)
     t.add("plan-build-icon", ["action-icon"], image("check"), build, 3)
     t.add("plan-build-label", ["action-label"], text("Build · $0"), build, 3)
@@ -388,8 +403,14 @@ def hud():
     # --- Dock: tools and categories -----------------------------------------------
     dock = t.add("dock", ["dock", "card"], box(), root, 1)
     browse = t.add("browse-build", ["tool", "browse-build"], with_button(box(), "Build"), dock, 2, disabled=True)
-    t.add("browse-build-icon", ["tool-icon"], image("zones"), browse, 3)
-    t.add("browse-build-label", ["tool-label"], text("Build"), browse, 3)
+    t.add("browse-build-icon", ["print-icon"], image("textures/atlas/roads.png"), browse, 3)
+    t.add("browse-build-label", ["tool-label"], text("Roads"), browse, 3)
+    for key in ("homes", "shops", "works", "parks"):
+        ident = f"quick-{key}"
+        tile = t.add(ident, ["tool", "shortcut"], with_button(box(), key.title()), dock, 2, disabled=True)
+        picture = {"homes": "land-12", "shops": "land-13", "works": "land-14", "parks": "land-10"}[key]
+        t.add(f"{ident}-icon", ["print-square"], image(f"textures/atlas/{picture}.png"), tile, 3)
+        t.add(f"{ident}-label", ["tool-label"], text(key.title()), tile, 3)
     for ident, label, icon, _ in DOCK:
         key = ident.split("-", 1)[1]
         if key == "map":
@@ -554,7 +575,7 @@ def launcher():
     seal = t.add("launcher-seal", ["medal", "seal", "launcher-seal"], box(), plaque, 8)
     t.add("launcher-seal-icon", ["seal-icon"], image("hall"), seal, 9)
     t.add("launcher-title", ["launcher-title"], text("Borough", BRAND_FONT), plaque, 8)
-    t.add("launcher-tagline", ["launcher-tagline"], text("Govern a calm little town"), brand, 7)
+    t.add("launcher-tagline", ["launcher-tagline"], text("Build a little town"), brand, 7)
     card = t.add("launcher-card", ["region-card", "launcher-card", "card"], box(), shade, 6)
     primary = t.add("launcher-continue", ["launcher-continue"], with_button(box(), "Continue"), card, 7)
     play = t.add("launcher-continue-badge", ["medal", "launcher-play"], box(), primary, 8)
@@ -564,7 +585,7 @@ def launcher():
     t.add("launcher-continue-detail", ["launcher-continue-detail"], text("A new town"), words, 9)
     rule = t.add("launcher-rule", ["launcher-rule"], box(), card, 7)
     t.add("launcher-rule-left", ["launcher-rule-line"], box(), rule, 8)
-    t.add("launcher-rule-text", ["launcher-rule-text"], text("Start a new town"), rule, 8)
+    t.add("launcher-rule-text", ["launcher-rule-text"], text("Choose a region"), rule, 8)
     t.add("launcher-rule-right", ["launcher-rule-line"], box(), rule, 8)
     grid = t.add("launcher-regions", ["launcher-regions"], box(), card, 7)
     for key, label, detail in (
@@ -573,7 +594,7 @@ def launcher():
             ("lakes", "Lake Country", "48×48 · Lakes and forest"),
             ("original", "Original Borough", "24×24 · The first town")):
         item = t.add(f"launcher-{key}", ["region-option", "launcher-region", key], with_button(box(), label), grid, 8)
-        t.add(f"launcher-{key}-picture", ["region-picture"], image(f"textures/regions/{key}.png"), item, 9)
+        t.add(f"launcher-{key}-picture", ["region-picture"], image(f"textures/postcards/{key}.png"), item, 9)
         t.add(f"launcher-{key}-title", ["region-name"], text(label), item, 9)
         t.add(f"launcher-{key}-detail", ["region-detail"], text(detail), item, 9)
     more = t.add("launcher-more", ["launcher-more"], box(), card, 7)
@@ -588,7 +609,7 @@ def launcher():
     sheet = t.add("launcher-town", ["scrim", "launcher-sheet"], box(), root, 5, disabled=True, lift=100)
     card = t.add("launcher-town-card", ["town-card", "card"], box(), sheet, 6)
     for key in ("valley", "coast", "lakes", "original"):
-        t.add(f"launcher-town-picture-{key}", ["town-picture"], image(f"textures/regions/{key}.png"), card, 7, disabled=True)
+        t.add(f"launcher-town-picture-{key}", ["town-picture"], image(f"textures/postcards/{key}.png"), card, 7, disabled=True)
     t.add("launcher-town-title", ["town-title"], text("River Valley", BRAND_FONT), card, 7)
     t.add("launcher-town-detail", ["settings-detail", "town-detail"], text("Year 12 · Small town"), card, 7)
     play = t.add("launcher-town-play", ["town-button", "primary"], with_button(box(), "Continue this town"), card, 7)
@@ -612,7 +633,7 @@ def launcher():
     t.add("launcher-settings-close", ["insp-close"], with_button(image("close"), "Close settings"), head, 8)
     for key, heading, rows in (
         ("council", "Every town starts with", (
-            ("mode", "How the town grows", "Region default: council in the large regions"),
+            ("mode", "How the town grows", "You zone the land yourself"),
             ("hour", "The council meets at", "Projects wait for the meeting"),
             ("pause", "During a meeting", "The clock stops while you decide"))),
         ("town", "Looks", (

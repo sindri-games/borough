@@ -7,16 +7,16 @@
       "model": "models/buildings/homes-1-1.glb",
       "prefab": "prefabs/homes-1-1.prefab",
       "min": [
-        -0.2911,
+        -0.46,
         0.0,
-        -0.415
+        -0.424
       ],
       "max": [
-        0.3735,
-        0.5382,
-        0.3235
+        0.46,
+        0.031,
+        0.424
       ],
-      "triangles": 382
+      "triangles": 12
     },
     {
       "name": "homes-1-2",
@@ -24,16 +24,16 @@
       "model": "models/buildings/homes-1-2.glb",
       "prefab": "prefabs/homes-1-2.prefab",
       "min": [
-        -0.3849,
+        -0.451,
         0.0,
-        -0.415
+        -0.436
       ],
       "max": [
-        0.3837,
-        0.4749,
-        0.3359
+        0.451,
+        0.031,
+        0.436
       ],
-      "triangles": 382
+      "triangles": 12
     },
     {
       "name": "homes-1-3",
@@ -41,16 +41,16 @@
       "model": "models/buildings/homes-1-3.glb",
       "prefab": "prefabs/homes-1-3.prefab",
       "min": [
-        -0.3393,
+        -0.442,
         0.0,
-        -0.415
+        -0.448
       ],
       "max": [
-        0.355,
-        0.4995,
-        0.31
+        0.442,
+        0.031,
+        0.448
       ],
-      "triangles": 418
+      "triangles": 12
     },
     {
       "name": "homes-1-4",
@@ -58,16 +58,16 @@
       "model": "models/buildings/homes-1-4.glb",
       "prefab": "prefabs/homes-1-4.prefab",
       "min": [
-        -0.3251,
+        -0.433,
         0.0,
-        -0.415
+        -0.46
       ],
       "max": [
-        0.4053,
-        0.5091,
-        0.325
+        0.433,
+        0.031,
+        0.46
       ],
-      "triangles": 442
+      "triangles": 12
     },
     {
       "name": "homes-2-1",
@@ -75,16 +75,16 @@
       "model": "models/buildings/homes-2-1.glb",
       "prefab": "prefabs/homes-2-1.prefab",
       "min": [
-        -0.4102,
+        -0.46,
         0.0,
-        -0.41
+        -0.424
       ],
       "max": [
-        0.4094,
-        0.6891,
-        0.345
+        0.46,
+        0.037,
+        0.424
       ],
-      "triangles": 718
+      "triangles": 12
     },
     {
       "name": "homes-2-2",
@@ -92,16 +92,16 @@
       "model": "models/buildings/homes-2-2.glb",
       "prefab": "prefabs/homes-2-2.prefab",
       "min": [
-        -0.4102,
+        -0.451,
         0.0,
-        -0.41
+        -0.436
       ],
       "max": [
-        0.4102,
-        0.7291,
-        0.345
+        0.451,
+        0.037,
+        0.436
       ],
-      "triangles": 718
+      "triangles": 12
     },
     {
       "name": "homes-2-3",
@@ -109,16 +109,16 @@
       "model": "models/buildings/homes-2-3.glb",
       "prefab": "prefabs/homes-2-3.prefab",
       "min": [
-        -0.3743,
+        -0.442,
         0.0,
-        -0.41
+        -0.448
       ],
       "max": [
-        0.3743,
-        0.649,
-        0.345
+        0.442,
+        0.037,
+        0.448
       ],
-      "triangles": 718
+      "triangles": 12
     },
     {
       "name": "homes-2-4",
@@ -126,16 +126,16 @@
       "model": "models/buildings/homes-2-4.glb",
       "prefab": "prefabs/homes-2-4.prefab",
       "min": [
-        -0.4102,
+        -0.433,
         0.0,
-        -0.41
+        -0.46
       ],
       "max": [
-        0.4094,
-        0.7591,
-        0.345
+        0.433,
+        0.037,
+        0.46
       ],
-      "triangles": 718
+      "triangles": 12
     },
     {
       "name": "homes-3-1",
@@ -143,16 +143,16 @@
       "model": "models/buildings/homes-3-1.glb",
       "prefab": "prefabs/homes-3-1.prefab",
       "min": [
-        -0.4224,
+        -0.46,
         0.0,
-        -0.4024
+        -0.424
       ],
       "max": [
-        0.3269,
-        1.67,
-        0.2716
+        0.46,
+        0.043,
+        0.424
       ],
-      "triangles": 960
+      "triangles": 12
     },
     {
       "name": "homes-3-2",
@@ -160,16 +160,16 @@
       "model": "models/buildings/homes-3-2.glb",
       "prefab": "prefabs/homes-3-2.prefab",
       "min": [
-        -0.4224,
+        -0.451,
         0.0,
-        -0.4024
+        -0.436
       ],
       "max": [
-        0.3678,
-        1.67,
-        0.3124
+        0.451,
+        0.043,
+        0.436
       ],
-      "triangles": 1296
+      "triangles": 12
     },
     {
       "name": "homes-3-3",
@@ -177,16 +177,16 @@
       "model": "models/buildings/homes-3-3.glb",
       "prefab": "prefabs/homes-3-3.prefab",
       "min": [
-        -0.4224,
+        -0.442,
         0.0,
-        -0.4024
+        -0.448
       ],
       "max": [
-        0.387,
-        1.45,
-        0.272
+        0.442,
+        0.043,
+        0.448
       ],
-      "triangles": 1188
+      "triangles": 12
     },
     {
       "name": "homes-3-4",
@@ -194,16 +194,16 @@
       "model": "models/buildings/homes-3-4.glb",
       "prefab": "prefabs/homes-3-4.prefab",
       "min": [
-        -0.4224,
+        -0.433,
         0.0,
-        -0.405
+        -0.46
       ],
       "max": [
-        0.3075,
-        1.33,
-        0.36
+        0.433,
+        0.043,
+        0.46
       ],
-      "triangles": 1040
+      "triangles": 12
     },
     {
       "name": "shops-1-1",
@@ -211,16 +211,16 @@
       "model": "models/buildings/shops-1-1.glb",
       "prefab": "prefabs/shops-1-1.prefab",
       "min": [
-        -0.41,
+        -0.46,
         0.0,
-        -0.415
+        -0.424
       ],
       "max": [
-        0.41,
-        0.5644,
-        0.315
+        0.46,
+        0.031,
+        0.424
       ],
-      "triangles": 436
+      "triangles": 12
     },
     {
       "name": "shops-1-2",
@@ -228,16 +228,16 @@
       "model": "models/buildings/shops-1-2.glb",
       "prefab": "prefabs/shops-1-2.prefab",
       "min": [
-        -0.41,
+        -0.451,
         0.0,
-        -0.415
+        -0.436
       ],
       "max": [
-        0.41,
-        0.5101,
-        0.305
+        0.451,
+        0.031,
+        0.436
       ],
-      "triangles": 466
+      "triangles": 12
     },
     {
       "name": "shops-1-3",
@@ -245,16 +245,16 @@
       "model": "models/buildings/shops-1-3.glb",
       "prefab": "prefabs/shops-1-3.prefab",
       "min": [
-        -0.41,
+        -0.442,
         0.0,
-        -0.415
+        -0.448
       ],
       "max": [
-        0.41,
-        0.5595,
-        0.385
+        0.442,
+        0.031,
+        0.448
       ],
-      "triangles": 502
+      "triangles": 12
     },
     {
       "name": "shops-1-4",
@@ -262,16 +262,16 @@
       "model": "models/buildings/shops-1-4.glb",
       "prefab": "prefabs/shops-1-4.prefab",
       "min": [
-        -0.41,
+        -0.433,
         0.0,
-        -0.415
+        -0.46
       ],
       "max": [
-        0.41,
-        0.4349,
-        0.32
+        0.433,
+        0.031,
+        0.46
       ],
-      "triangles": 466
+      "triangles": 12
     },
     {
       "name": "shops-2-1",
@@ -279,16 +279,16 @@
       "model": "models/buildings/shops-2-1.glb",
       "prefab": "prefabs/shops-2-1.prefab",
       "min": [
-        -0.43,
+        -0.46,
         0.0,
-        -0.44
+        -0.424
       ],
       "max": [
-        0.43,
-        0.7691,
-        0.39
+        0.46,
+        0.037,
+        0.424
       ],
-      "triangles": 700
+      "triangles": 12
     },
     {
       "name": "shops-2-2",
@@ -296,16 +296,16 @@
       "model": "models/buildings/shops-2-2.glb",
       "prefab": "prefabs/shops-2-2.prefab",
       "min": [
-        -0.43,
+        -0.451,
         0.0,
-        -0.44
+        -0.436
       ],
       "max": [
-        0.43,
-        0.7691,
-        0.39
+        0.451,
+        0.037,
+        0.436
       ],
-      "triangles": 700
+      "triangles": 12
     },
     {
       "name": "shops-2-3",
@@ -313,16 +313,16 @@
       "model": "models/buildings/shops-2-3.glb",
       "prefab": "prefabs/shops-2-3.prefab",
       "min": [
-        -0.43,
+        -0.442,
         0.0,
-        -0.44
+        -0.448
       ],
       "max": [
-        0.43,
-        0.7278,
-        0.39
+        0.442,
+        0.037,
+        0.448
       ],
-      "triangles": 700
+      "triangles": 12
     },
     {
       "name": "shops-2-4",
@@ -330,16 +330,16 @@
       "model": "models/buildings/shops-2-4.glb",
       "prefab": "prefabs/shops-2-4.prefab",
       "min": [
-        -0.43,
+        -0.433,
         0.0,
-        -0.44
+        -0.46
       ],
       "max": [
-        0.43,
-        0.6751,
-        0.39
+        0.433,
+        0.037,
+        0.46
       ],
-      "triangles": 700
+      "triangles": 12
     },
     {
       "name": "shops-3-1",
@@ -347,16 +347,16 @@
       "model": "models/buildings/shops-3-1.glb",
       "prefab": "prefabs/shops-3-1.prefab",
       "min": [
-        -0.321,
+        -0.46,
         0.0,
-        -0.3156
+        -0.424
       ],
       "max": [
-        0.321,
-        2.45,
-        0.2996
+        0.46,
+        0.043,
+        0.424
       ],
-      "triangles": 180
+      "triangles": 12
     },
     {
       "name": "shops-3-2",
@@ -364,16 +364,16 @@
       "model": "models/buildings/shops-3-2.glb",
       "prefab": "prefabs/shops-3-2.prefab",
       "min": [
-        -0.3244,
+        -0.451,
         0.0,
-        -0.3064
+        -0.436
       ],
       "max": [
-        0.3244,
-        2.65,
-        0.2904
+        0.451,
+        0.043,
+        0.436
       ],
-      "triangles": 192
+      "triangles": 12
     },
     {
       "name": "shops-3-3",
@@ -381,16 +381,16 @@
       "model": "models/buildings/shops-3-3.glb",
       "prefab": "prefabs/shops-3-3.prefab",
       "min": [
-        -0.3218,
+        -0.442,
         0.0,
-        -0.3408
+        -0.448
       ],
       "max": [
-        0.3218,
-        2.25,
-        0.3294
+        0.442,
+        0.043,
+        0.448
       ],
-      "triangles": 212
+      "triangles": 12
     },
     {
       "name": "shops-3-4",
@@ -398,16 +398,16 @@
       "model": "models/buildings/shops-3-4.glb",
       "prefab": "prefabs/shops-3-4.prefab",
       "min": [
-        -0.3234,
+        -0.433,
         0.0,
-        -0.3438
+        -0.46
       ],
       "max": [
-        0.3234,
-        2.85,
-        0.3278
+        0.433,
+        0.043,
+        0.46
       ],
-      "triangles": 228
+      "triangles": 12
     },
     {
       "name": "works-1-1",
@@ -415,16 +415,16 @@
       "model": "models/buildings/works-1-1.glb",
       "prefab": "prefabs/works-1-1.prefab",
       "min": [
-        -0.302,
+        -0.46,
         0.0,
-        -0.3404
+        -0.424
       ],
       "max": [
-        0.302,
-        0.55,
-        0.41
+        0.46,
+        0.031,
+        0.424
       ],
-      "triangles": 100
+      "triangles": 12
     },
     {
       "name": "works-1-2",
@@ -432,16 +432,16 @@
       "model": "models/buildings/works-1-2.glb",
       "prefab": "prefabs/works-1-2.prefab",
       "min": [
-        -0.2672,
+        -0.451,
         0.0,
-        -0.3193
+        -0.436
       ],
       "max": [
-        0.2672,
-        0.55,
-        0.41
+        0.451,
+        0.031,
+        0.436
       ],
-      "triangles": 100
+      "triangles": 12
     },
     {
       "name": "works-1-3",
@@ -449,16 +449,16 @@
       "model": "models/buildings/works-1-3.glb",
       "prefab": "prefabs/works-1-3.prefab",
       "min": [
-        -0.2793,
+        -0.442,
         0.0,
-        -0.3263
+        -0.448
       ],
       "max": [
-        0.2793,
-        0.55,
-        0.41
+        0.442,
+        0.031,
+        0.448
       ],
-      "triangles": 108
+      "triangles": 12
     },
     {
       "name": "works-1-4",
@@ -466,16 +466,16 @@
       "model": "models/buildings/works-1-4.glb",
       "prefab": "prefabs/works-1-4.prefab",
       "min": [
-        -0.3083,
+        -0.433,
         0.0,
-        -0.347
+        -0.46
       ],
       "max": [
-        0.3083,
-        0.55,
-        0.41
+        0.433,
+        0.031,
+        0.46
       ],
-      "triangles": 104
+      "triangles": 12
     },
     {
       "name": "works-2-1",
@@ -483,16 +483,16 @@
       "model": "models/buildings/works-2-1.glb",
       "prefab": "prefabs/works-2-1.prefab",
       "min": [
-        -0.41,
+        -0.46,
         0.0,
-        -0.2813
+        -0.424
       ],
       "max": [
-        0.41,
-        1.14,
-        0.2813
+        0.46,
+        0.037,
+        0.424
       ],
-      "triangles": 144
+      "triangles": 12
     },
     {
       "name": "works-2-2",
@@ -500,16 +500,16 @@
       "model": "models/buildings/works-2-2.glb",
       "prefab": "prefabs/works-2-2.prefab",
       "min": [
-        -0.41,
+        -0.451,
         0.0,
-        -0.3069
+        -0.436
       ],
       "max": [
-        0.41,
-        1.14,
-        0.3069
+        0.451,
+        0.037,
+        0.436
       ],
-      "triangles": 144
+      "triangles": 12
     },
     {
       "name": "works-2-3",
@@ -517,16 +517,16 @@
       "model": "models/buildings/works-2-3.glb",
       "prefab": "prefabs/works-2-3.prefab",
       "min": [
-        -0.41,
+        -0.442,
         0.0,
-        -0.3196
+        -0.448
       ],
       "max": [
-        0.41,
-        1.14,
-        0.3196
+        0.442,
+        0.037,
+        0.448
       ],
-      "triangles": 128
+      "triangles": 12
     },
     {
       "name": "works-2-4",
@@ -534,16 +534,16 @@
       "model": "models/buildings/works-2-4.glb",
       "prefab": "prefabs/works-2-4.prefab",
       "min": [
-        -0.41,
+        -0.433,
         0.0,
-        -0.2996
+        -0.46
       ],
       "max": [
-        0.41,
-        1.14,
-        0.2996
+        0.433,
+        0.037,
+        0.46
       ],
-      "triangles": 124
+      "triangles": 12
     },
     {
       "name": "works-3-1",
@@ -551,16 +551,16 @@
       "model": "models/buildings/works-3-1.glb",
       "prefab": "prefabs/works-3-1.prefab",
       "min": [
-        -0.4029,
+        -0.46,
         0.0,
-        -0.422
+        -0.424
       ],
       "max": [
-        0.3936,
-        1.52,
-        0.42
+        0.46,
+        0.043,
+        0.424
       ],
-      "triangles": 368
+      "triangles": 12
     },
     {
       "name": "works-3-2",
@@ -568,16 +568,16 @@
       "model": "models/buildings/works-3-2.glb",
       "prefab": "prefabs/works-3-2.prefab",
       "min": [
-        -0.4197,
+        -0.451,
         0.0,
-        -0.422
+        -0.436
       ],
       "max": [
-        0.3936,
-        1.52,
-        0.42
+        0.451,
+        0.043,
+        0.436
       ],
-      "triangles": 368
+      "triangles": 12
     },
     {
       "name": "works-3-3",
@@ -585,16 +585,16 @@
       "model": "models/buildings/works-3-3.glb",
       "prefab": "prefabs/works-3-3.prefab",
       "min": [
-        -0.4021,
+        -0.442,
         0.0,
-        -0.422
+        -0.448
       ],
       "max": [
-        0.3936,
-        1.52,
-        0.41
+        0.442,
+        0.043,
+        0.448
       ],
-      "triangles": 380
+      "triangles": 12
     },
     {
       "name": "works-3-4",
@@ -602,16 +602,16 @@
       "model": "models/buildings/works-3-4.glb",
       "prefab": "prefabs/works-3-4.prefab",
       "min": [
-        -0.401,
+        -0.433,
         0.0,
-        -0.422
+        -0.46
       ],
       "max": [
-        0.3936,
-        1.52,
-        0.41
+        0.433,
+        0.043,
+        0.46
       ],
-      "triangles": 396
+      "triangles": 12
     },
     {
       "name": "homes-wide",
@@ -619,16 +619,16 @@
       "model": "models/large/homes-wide.glb",
       "prefab": "prefabs/homes-wide.prefab",
       "min": [
-        -0.89,
+        -0.96,
         0.0,
-        -0.43
+        -0.46
       ],
       "max": [
-        0.89,
-        0.8497,
-        0.43
+        0.96,
+        0.025,
+        0.46
       ],
-      "triangles": 714
+      "triangles": 12
     },
     {
       "name": "homes-wide-alt",
@@ -636,16 +636,16 @@
       "model": "models/large/homes-wide-alt.glb",
       "prefab": "prefabs/homes-wide-alt.prefab",
       "min": [
-        -0.89,
+        -0.96,
         0.0,
-        -0.43
+        -0.46
       ],
       "max": [
-        0.89,
-        0.769,
-        0.43
+        0.96,
+        0.025,
+        0.46
       ],
-      "triangles": 714
+      "triangles": 12
     },
     {
       "name": "homes-square",
@@ -653,16 +653,16 @@
       "model": "models/large/homes-square.glb",
       "prefab": "prefabs/homes-square.prefab",
       "min": [
-        -0.89,
+        -0.96,
         0.0,
-        -0.89
+        -0.96
       ],
       "max": [
-        0.89,
-        0.8497,
-        0.89
+        0.96,
+        0.025,
+        0.96
       ],
-      "triangles": 882
+      "triangles": 12
     },
     {
       "name": "homes-square-alt",
@@ -670,16 +670,50 @@
       "model": "models/large/homes-square-alt.glb",
       "prefab": "prefabs/homes-square-alt.prefab",
       "min": [
-        -0.89,
+        -0.96,
         0.0,
-        -0.89
+        -0.96
       ],
       "max": [
-        0.89,
-        0.769,
-        0.89
+        0.96,
+        0.025,
+        0.96
       ],
-      "triangles": 882
+      "triangles": 12
+    },
+    {
+      "name": "homes-deep",
+      "kind": "large",
+      "model": "models/large/homes-deep.glb",
+      "prefab": "prefabs/homes-deep.prefab",
+      "min": [
+        -0.46,
+        0.0,
+        -0.96
+      ],
+      "max": [
+        0.46,
+        0.025,
+        0.96
+      ],
+      "triangles": 12
+    },
+    {
+      "name": "homes-deep-alt",
+      "kind": "large",
+      "model": "models/large/homes-deep-alt.glb",
+      "prefab": "prefabs/homes-deep-alt.prefab",
+      "min": [
+        -0.46,
+        0.0,
+        -0.96
+      ],
+      "max": [
+        0.46,
+        0.025,
+        0.96
+      ],
+      "triangles": 12
     },
     {
       "name": "shops-wide",
@@ -687,16 +721,16 @@
       "model": "models/large/shops-wide.glb",
       "prefab": "prefabs/shops-wide.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.43
+        -0.46
       ],
       "max": [
-        0.9,
-        0.8301,
-        0.43
+        0.96,
+        0.025,
+        0.46
       ],
-      "triangles": 868
+      "triangles": 12
     },
     {
       "name": "shops-wide-alt",
@@ -704,16 +738,16 @@
       "model": "models/large/shops-wide-alt.glb",
       "prefab": "prefabs/shops-wide-alt.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.43
+        -0.46
       ],
       "max": [
-        0.9,
-        0.72,
-        0.43
+        0.96,
+        0.025,
+        0.46
       ],
-      "triangles": 868
+      "triangles": 12
     },
     {
       "name": "shops-square",
@@ -721,16 +755,16 @@
       "model": "models/large/shops-square.glb",
       "prefab": "prefabs/shops-square.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.89
+        -0.96
       ],
       "max": [
-        0.9,
-        0.8301,
-        0.89
+        0.96,
+        0.025,
+        0.96
       ],
-      "triangles": 1130
+      "triangles": 12
     },
     {
       "name": "shops-square-alt",
@@ -738,16 +772,50 @@
       "model": "models/large/shops-square-alt.glb",
       "prefab": "prefabs/shops-square-alt.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.89
+        -0.96
       ],
       "max": [
-        0.9,
-        0.72,
-        0.89
+        0.96,
+        0.025,
+        0.96
       ],
-      "triangles": 1130
+      "triangles": 12
+    },
+    {
+      "name": "shops-deep",
+      "kind": "large",
+      "model": "models/large/shops-deep.glb",
+      "prefab": "prefabs/shops-deep.prefab",
+      "min": [
+        -0.46,
+        0.0,
+        -0.96
+      ],
+      "max": [
+        0.46,
+        0.025,
+        0.96
+      ],
+      "triangles": 12
+    },
+    {
+      "name": "shops-deep-alt",
+      "kind": "large",
+      "model": "models/large/shops-deep-alt.glb",
+      "prefab": "prefabs/shops-deep-alt.prefab",
+      "min": [
+        -0.46,
+        0.0,
+        -0.96
+      ],
+      "max": [
+        0.46,
+        0.025,
+        0.96
+      ],
+      "triangles": 12
     },
     {
       "name": "works-wide",
@@ -755,16 +823,16 @@
       "model": "models/large/works-wide.glb",
       "prefab": "prefabs/works-wide.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.43
+        -0.46
       ],
       "max": [
-        0.9,
-        1.085,
-        0.43
+        0.96,
+        0.025,
+        0.46
       ],
-      "triangles": 180
+      "triangles": 12
     },
     {
       "name": "works-wide-alt",
@@ -772,16 +840,16 @@
       "model": "models/large/works-wide-alt.glb",
       "prefab": "prefabs/works-wide-alt.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.43
+        -0.46
       ],
       "max": [
-        0.9,
-        1.085,
-        0.43
+        0.96,
+        0.025,
+        0.46
       ],
-      "triangles": 184
+      "triangles": 12
     },
     {
       "name": "works-square",
@@ -789,16 +857,16 @@
       "model": "models/large/works-square.glb",
       "prefab": "prefabs/works-square.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.89
+        -0.96
       ],
       "max": [
-        0.9,
-        1.085,
-        0.89
+        0.96,
+        0.025,
+        0.96
       ],
-      "triangles": 180
+      "triangles": 12
     },
     {
       "name": "works-square-alt",
@@ -806,16 +874,50 @@
       "model": "models/large/works-square-alt.glb",
       "prefab": "prefabs/works-square-alt.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.89
+        -0.96
       ],
       "max": [
-        0.9,
-        1.085,
-        0.89
+        0.96,
+        0.025,
+        0.96
       ],
-      "triangles": 200
+      "triangles": 12
+    },
+    {
+      "name": "works-deep",
+      "kind": "large",
+      "model": "models/large/works-deep.glb",
+      "prefab": "prefabs/works-deep.prefab",
+      "min": [
+        -0.46,
+        0.0,
+        -0.96
+      ],
+      "max": [
+        0.46,
+        0.025,
+        0.96
+      ],
+      "triangles": 12
+    },
+    {
+      "name": "works-deep-alt",
+      "kind": "large",
+      "model": "models/large/works-deep-alt.glb",
+      "prefab": "prefabs/works-deep-alt.prefab",
+      "min": [
+        -0.46,
+        0.0,
+        -0.96
+      ],
+      "max": [
+        0.46,
+        0.025,
+        0.96
+      ],
+      "triangles": 12
     },
     {
       "name": "hospital-square",
@@ -823,16 +925,16 @@
       "model": "models/large/hospital-square.glb",
       "prefab": "prefabs/hospital-square.prefab",
       "min": [
-        -0.9,
+        -0.96,
         0.0,
-        -0.9
+        -0.96
       ],
       "max": [
-        0.9,
-        0.9625,
-        0.9
+        0.96,
+        0.025,
+        0.96
       ],
-      "triangles": 392
+      "triangles": 12
     },
     {
       "name": "road-0",
@@ -1190,6 +1292,193 @@
         0.49
       ],
       "triangles": 48
+    },
+    {
+      "name": "ripple",
+      "kind": "ui",
+      "model": "models/ui/ripple.glb",
+      "prefab": "prefabs/ripple.prefab",
+      "min": [
+        -0.2791,
+        0.007,
+        -0.2501
+      ],
+      "max": [
+        0.2799,
+        0.013,
+        0.2804
+      ],
+      "triangles": 372
+    },
+    {
+      "name": "glimmer",
+      "kind": "ui",
+      "model": "models/ui/glimmer.glb",
+      "prefab": "prefabs/glimmer.prefab",
+      "min": [
+        -0.45,
+        0.021,
+        -0.5044
+      ],
+      "max": [
+        0.56,
+        0.029,
+        0.5044
+      ],
+      "triangles": 144
+    },
+    {
+      "name": "gull",
+      "kind": "ui",
+      "model": "models/ui/gull.glb",
+      "prefab": "prefabs/gull.prefab",
+      "min": [
+        -0.09,
+        0.015,
+        -0.2778
+      ],
+      "max": [
+        0.09,
+        0.04,
+        0.2778
+      ],
+      "triangles": 84
+    },
+    {
+      "name": "windows-lit",
+      "kind": "ui",
+      "model": "models/ui/windows-lit.glb",
+      "prefab": "prefabs/windows-lit.prefab",
+      "min": [
+        -0.2265,
+        0.005,
+        0.101
+      ],
+      "max": [
+        0.2265,
+        0.024,
+        0.179
+      ],
+      "triangles": 72
+    },
+    {
+      "name": "plan-street",
+      "kind": "ui",
+      "model": "models/ui/plan-street.glb",
+      "prefab": "prefabs/plan-street.prefab",
+      "min": [
+        -0.48,
+        0.02,
+        -0.45
+      ],
+      "max": [
+        0.48,
+        0.035,
+        0.45
+      ],
+      "triangles": 72
+    },
+    {
+      "name": "plan-corner",
+      "kind": "ui",
+      "model": "models/ui/plan-corner.glb",
+      "prefab": "prefabs/plan-corner.prefab",
+      "min": [
+        -0.45,
+        0.013,
+        -0.45
+      ],
+      "max": [
+        0.48,
+        0.035,
+        0.48
+      ],
+      "triangles": 72
+    },
+    {
+      "name": "plan-home",
+      "kind": "ui",
+      "model": "models/ui/plan-home.glb",
+      "prefab": "prefabs/plan-home.prefab",
+      "min": [
+        -0.49,
+        0.015,
+        -0.49
+      ],
+      "max": [
+        0.49,
+        0.0335,
+        0.49
+      ],
+      "triangles": 372
+    },
+    {
+      "name": "plan-shop",
+      "kind": "ui",
+      "model": "models/ui/plan-shop.glb",
+      "prefab": "prefabs/plan-shop.prefab",
+      "min": [
+        -0.49,
+        0.015,
+        -0.49
+      ],
+      "max": [
+        0.49,
+        0.0335,
+        0.49
+      ],
+      "triangles": 468
+    },
+    {
+      "name": "plan-works",
+      "kind": "ui",
+      "model": "models/ui/plan-works.glb",
+      "prefab": "prefabs/plan-works.prefab",
+      "min": [
+        -0.49,
+        0.015,
+        -0.49
+      ],
+      "max": [
+        0.49,
+        0.0335,
+        0.49
+      ],
+      "triangles": 492
+    },
+    {
+      "name": "grid-24",
+      "kind": "grid",
+      "model": "models/grid/grid-24.glb",
+      "prefab": "prefabs/grid-24.prefab",
+      "min": [
+        -12.0,
+        0.0025,
+        -12.0
+      ],
+      "max": [
+        12.0,
+        0.0035,
+        12.0
+      ],
+      "triangles": 552
+    },
+    {
+      "name": "grid-48",
+      "kind": "grid",
+      "model": "models/grid/grid-48.glb",
+      "prefab": "prefabs/grid-48.prefab",
+      "min": [
+        -24.0,
+        0.0025,
+        -24.0
+      ],
+      "max": [
+        24.0,
+        0.0035,
+        24.0
+      ],
+      "triangles": 1128
     },
     {
       "name": "map-covered",
@@ -1605,16 +1894,16 @@
       "model": "models/buildings/park.glb",
       "prefab": "prefabs/park.prefab",
       "min": [
-        -0.45,
+        -0.46,
         0.0,
-        -0.45
+        -0.46
       ],
       "max": [
-        0.45,
-        0.4272,
-        0.45
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 540
+      "triangles": 12
     },
     {
       "name": "woods-1",
@@ -1622,16 +1911,16 @@
       "model": "models/land/woods-1.glb",
       "prefab": "prefabs/woods-1.prefab",
       "min": [
-        -0.3873,
+        -0.46,
         0.0,
-        -0.4328
+        -0.46
       ],
       "max": [
-        0.3575,
-        0.7998,
-        0.3837
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 218
+      "triangles": 12
     },
     {
       "name": "woods-2",
@@ -1639,16 +1928,16 @@
       "model": "models/land/woods-2.glb",
       "prefab": "prefabs/woods-2.prefab",
       "min": [
-        -0.4082,
+        -0.46,
         0.0,
-        -0.4376
+        -0.46
       ],
       "max": [
-        0.3842,
-        0.7998,
-        0.4498
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 218
+      "triangles": 12
     },
     {
       "name": "water-0",
@@ -1665,7 +1954,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 244
+      "triangles": 436
     },
     {
       "name": "water-1",
@@ -1682,7 +1971,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 190
+      "triangles": 286
     },
     {
       "name": "water-2",
@@ -1699,7 +1988,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 190
+      "triangles": 286
     },
     {
       "name": "water-3",
@@ -1716,7 +2005,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 132
+      "triangles": 180
     },
     {
       "name": "water-4",
@@ -1733,7 +2022,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 190
+      "triangles": 286
     },
     {
       "name": "water-5",
@@ -1767,7 +2056,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 132
+      "triangles": 180
     },
     {
       "name": "water-7",
@@ -1801,7 +2090,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 190
+      "triangles": 286
     },
     {
       "name": "water-9",
@@ -1818,7 +2107,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 132
+      "triangles": 180
     },
     {
       "name": "water-10",
@@ -1869,7 +2158,7 @@
         0.0586,
         0.5
       ],
-      "triangles": 132
+      "triangles": 180
     },
     {
       "name": "water-13",
@@ -1928,16 +2217,16 @@
       "model": "models/land/ridge-1.glb",
       "prefab": "prefabs/ridge-1.prefab",
       "min": [
-        -0.47,
+        -0.46,
         0.0,
-        -0.4202
+        -0.46
       ],
       "max": [
-        0.4103,
-        0.72,
-        0.4214
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 190
+      "triangles": 12
     },
     {
       "name": "ridge-2",
@@ -1945,16 +2234,16 @@
       "model": "models/land/ridge-2.glb",
       "prefab": "prefabs/ridge-2.prefab",
       "min": [
-        -0.49,
+        -0.46,
         0.0,
-        -0.4404
+        -0.46
       ],
       "max": [
-        0.4036,
-        0.91,
-        0.4107
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 190
+      "triangles": 12
     },
     {
       "name": "car-red",
@@ -2081,16 +2370,16 @@
       "model": "models/buildings/power-plant.glb",
       "prefab": "prefabs/power-plant.prefab",
       "min": [
-        -0.4,
+        -0.46,
         0.0,
-        -0.39
+        -0.46
       ],
       "max": [
-        0.4252,
-        1.1,
-        0.36
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 324
+      "triangles": 12
     },
     {
       "name": "wind-turbine",
@@ -2098,16 +2387,16 @@
       "model": "models/buildings/wind-turbine.glb",
       "prefab": "prefabs/wind-turbine.prefab",
       "min": [
-        -0.3378,
+        -0.46,
         0.0,
-        -0.15
+        -0.46
       ],
       "max": [
-        0.3378,
-        1.62,
-        0.15
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 192
+      "triangles": 12
     },
     {
       "name": "water-tower",
@@ -2115,16 +2404,16 @@
       "model": "models/buildings/water-tower.glb",
       "prefab": "prefabs/water-tower.prefab",
       "min": [
-        -0.2256,
+        -0.46,
         0.0,
-        -0.2256
+        -0.46
       ],
       "max": [
-        0.36,
-        1.04,
-        0.39
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 214
+      "triangles": 12
     },
     {
       "name": "clinic",
@@ -2132,16 +2421,16 @@
       "model": "models/buildings/clinic.glb",
       "prefab": "prefabs/clinic.prefab",
       "min": [
-        -0.362,
+        -0.46,
         0.0,
-        -0.36
+        -0.46
       ],
       "max": [
-        0.362,
-        0.5,
-        0.302
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 476
+      "triangles": 12
     },
     {
       "name": "clinic-alt",
@@ -2149,16 +2438,16 @@
       "model": "models/buildings/clinic-alt.glb",
       "prefab": "prefabs/clinic-alt.prefab",
       "min": [
-        -0.3826,
+        -0.46,
         0.0,
-        -0.36
+        -0.46
       ],
       "max": [
-        0.3826,
-        0.48,
-        0.315
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 508
+      "triangles": 12
     },
     {
       "name": "school",
@@ -2166,16 +2455,16 @@
       "model": "models/buildings/school.glb",
       "prefab": "prefabs/school.prefab",
       "min": [
-        -0.43,
+        -0.46,
         0.0,
-        -0.43
+        -0.46
       ],
       "max": [
-        0.43,
-        0.54,
-        0.43
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 308
+      "triangles": 12
     },
     {
       "name": "school-alt",
@@ -2183,16 +2472,16 @@
       "model": "models/buildings/school-alt.glb",
       "prefab": "prefabs/school-alt.prefab",
       "min": [
-        -0.4437,
+        -0.46,
         0.0,
-        -0.43
+        -0.46
       ],
       "max": [
-        0.43,
-        0.54,
-        0.43
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 344
+      "triangles": 12
     },
     {
       "name": "police",
@@ -2200,16 +2489,16 @@
       "model": "models/buildings/police.glb",
       "prefab": "prefabs/police.prefab",
       "min": [
-        -0.362,
+        -0.46,
         0.0,
-        -0.418
+        -0.46
       ],
       "max": [
-        0.362,
-        0.42,
-        0.312
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 704
+      "triangles": 12
     },
     {
       "name": "police-alt",
@@ -2217,16 +2506,16 @@
       "model": "models/buildings/police-alt.glb",
       "prefab": "prefabs/police-alt.prefab",
       "min": [
-        -0.362,
+        -0.46,
         0.0,
-        -0.418
+        -0.46
       ],
       "max": [
-        0.362,
-        0.57,
-        0.312
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 700
+      "triangles": 12
     },
     {
       "name": "fire-station",
@@ -2234,16 +2523,16 @@
       "model": "models/buildings/fire-station.glb",
       "prefab": "prefabs/fire-station.prefab",
       "min": [
-        -0.38,
+        -0.46,
         0.0,
-        -0.222
+        -0.46
       ],
       "max": [
-        0.4,
-        0.74,
-        0.32
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 148
+      "triangles": 12
     },
     {
       "name": "fire-station-alt",
@@ -2251,16 +2540,16 @@
       "model": "models/buildings/fire-station-alt.glb",
       "prefab": "prefabs/fire-station-alt.prefab",
       "min": [
-        -0.38,
+        -0.46,
         0.0,
-        -0.222
+        -0.46
       ],
       "max": [
-        0.4,
-        0.74,
-        0.32
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 148
+      "triangles": 12
     },
     {
       "name": "playground",
@@ -2268,16 +2557,16 @@
       "model": "models/buildings/playground.glb",
       "prefab": "prefabs/playground.prefab",
       "min": [
-        -0.45,
+        -0.46,
         0.0,
-        -0.45
+        -0.46
       ],
       "max": [
-        0.45,
-        0.3388,
-        0.45
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 268
+      "triangles": 12
     },
     {
       "name": "plaza",
@@ -2285,16 +2574,16 @@
       "model": "models/buildings/plaza.glb",
       "prefab": "prefabs/plaza.prefab",
       "min": [
-        -0.45,
+        -0.46,
         0.0,
-        -0.45
+        -0.46
       ],
       "max": [
-        0.45,
-        0.329,
-        0.45
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 992
+      "triangles": 12
     },
     {
       "name": "tree",
@@ -2302,16 +2591,16 @@
       "model": "models/buildings/tree.glb",
       "prefab": "prefabs/tree.prefab",
       "min": [
-        -0.1182,
+        -0.46,
         0.0,
-        -0.1859
+        -0.46
       ],
       "max": [
-        0.1662,
-        0.5619,
-        0.0985
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 40
+      "triangles": 12
     },
     {
       "name": "town-hall",
@@ -2319,16 +2608,16 @@
       "model": "models/buildings/town-hall.glb",
       "prefab": "prefabs/town-hall.prefab",
       "min": [
-        -0.4026,
+        -0.46,
         0.0,
         -0.46
       ],
       "max": [
-        0.4026,
-        1.205,
-        0.325
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 1522
+      "triangles": 12
     },
     {
       "name": "mark-water",
@@ -2387,16 +2676,16 @@
       "model": "models/seasonal/park-spring.glb",
       "prefab": "prefabs/park-spring.prefab",
       "min": [
-        -0.45,
+        -0.46,
         0.0,
-        -0.45
+        -0.46
       ],
       "max": [
-        0.45,
-        0.4272,
-        0.45
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 540
+      "triangles": 12
     },
     {
       "name": "woods-1-spring",
@@ -2404,16 +2693,16 @@
       "model": "models/seasonal/woods-1-spring.glb",
       "prefab": "prefabs/woods-1-spring.prefab",
       "min": [
-        -0.3873,
+        -0.46,
         0.0,
-        -0.4328
+        -0.46
       ],
       "max": [
-        0.3575,
-        0.7998,
-        0.3837
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 218
+      "triangles": 12
     },
     {
       "name": "woods-2-spring",
@@ -2421,16 +2710,16 @@
       "model": "models/seasonal/woods-2-spring.glb",
       "prefab": "prefabs/woods-2-spring.prefab",
       "min": [
-        -0.4082,
+        -0.46,
         0.0,
-        -0.4376
+        -0.46
       ],
       "max": [
-        0.3842,
-        0.7998,
-        0.4498
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 218
+      "triangles": 12
     },
     {
       "name": "tree-spring",
@@ -2438,16 +2727,16 @@
       "model": "models/seasonal/tree-spring.glb",
       "prefab": "prefabs/tree-spring.prefab",
       "min": [
-        -0.1182,
+        -0.46,
         0.0,
-        -0.1859
+        -0.46
       ],
       "max": [
-        0.1662,
-        0.5619,
-        0.0985
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 40
+      "triangles": 12
     },
     {
       "name": "ground-spring",
@@ -2472,16 +2761,16 @@
       "model": "models/seasonal/park-autumn.glb",
       "prefab": "prefabs/park-autumn.prefab",
       "min": [
-        -0.45,
+        -0.46,
         0.0,
-        -0.45
+        -0.46
       ],
       "max": [
-        0.45,
-        0.4272,
-        0.45
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 540
+      "triangles": 12
     },
     {
       "name": "woods-1-autumn",
@@ -2489,16 +2778,16 @@
       "model": "models/seasonal/woods-1-autumn.glb",
       "prefab": "prefabs/woods-1-autumn.prefab",
       "min": [
-        -0.3873,
+        -0.46,
         0.0,
-        -0.4328
+        -0.46
       ],
       "max": [
-        0.3575,
-        0.7998,
-        0.3837
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 218
+      "triangles": 12
     },
     {
       "name": "woods-2-autumn",
@@ -2506,16 +2795,16 @@
       "model": "models/seasonal/woods-2-autumn.glb",
       "prefab": "prefabs/woods-2-autumn.prefab",
       "min": [
-        -0.4082,
+        -0.46,
         0.0,
-        -0.4376
+        -0.46
       ],
       "max": [
-        0.3842,
-        0.7998,
-        0.4498
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 218
+      "triangles": 12
     },
     {
       "name": "tree-autumn",
@@ -2523,16 +2812,16 @@
       "model": "models/seasonal/tree-autumn.glb",
       "prefab": "prefabs/tree-autumn.prefab",
       "min": [
-        -0.1182,
+        -0.46,
         0.0,
-        -0.1859
+        -0.46
       ],
       "max": [
-        0.1662,
-        0.5619,
-        0.0985
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 40
+      "triangles": 12
     },
     {
       "name": "ground-autumn",
@@ -2557,16 +2846,16 @@
       "model": "models/seasonal/park-winter.glb",
       "prefab": "prefabs/park-winter.prefab",
       "min": [
-        -0.45,
+        -0.46,
         0.0,
-        -0.45
+        -0.46
       ],
       "max": [
-        0.45,
-        0.4272,
-        0.45
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 540
+      "triangles": 12
     },
     {
       "name": "woods-1-winter",
@@ -2574,16 +2863,16 @@
       "model": "models/seasonal/woods-1-winter.glb",
       "prefab": "prefabs/woods-1-winter.prefab",
       "min": [
-        -0.3873,
+        -0.46,
         0.0,
-        -0.4328
+        -0.46
       ],
       "max": [
-        0.3575,
-        0.7998,
-        0.3837
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 218
+      "triangles": 12
     },
     {
       "name": "woods-2-winter",
@@ -2591,16 +2880,16 @@
       "model": "models/seasonal/woods-2-winter.glb",
       "prefab": "prefabs/woods-2-winter.prefab",
       "min": [
-        -0.4082,
+        -0.46,
         0.0,
-        -0.4376
+        -0.46
       ],
       "max": [
-        0.3842,
-        0.7998,
-        0.4498
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 218
+      "triangles": 12
     },
     {
       "name": "tree-winter",
@@ -2608,16 +2897,16 @@
       "model": "models/seasonal/tree-winter.glb",
       "prefab": "prefabs/tree-winter.prefab",
       "min": [
-        -0.1182,
+        -0.46,
         0.0,
-        -0.1859
+        -0.46
       ],
       "max": [
-        0.1662,
-        0.5619,
-        0.0985
+        0.46,
+        0.025,
+        0.46
       ],
-      "triangles": 40
+      "triangles": 12
     },
     {
       "name": "ground-winter",

@@ -26,11 +26,11 @@
           ],
           "ambient_intensity": 0.55,
           "ambient_occlusion": {
-            "enabled": true,
+            "enabled": false,
             "strength": 0.5
           },
           "shadows": {
-            "enabled": true,
+            "enabled": false,
             "distance": 40.0,
             "map_size": 2048,
             "bias": 0.0015
@@ -50,13 +50,13 @@
           },
           "post_process": {
             "exposure": 0.0,
-            "contrast": 1.05,
-            "saturation": 1.08,
+            "contrast": 0.96,
+            "saturation": 0.91,
             "tone_mapping": "aces",
             "vignette": 0.12
           },
           "bloom": {
-            "enabled": true,
+            "enabled": false,
             "threshold": 0.6,
             "knee": 0.2,
             "intensity": 0.15,
@@ -107,15 +107,15 @@
       "name": "Camera",
       "transform_3d": {
         "position": [
-          10.54507,
-          21.29795,
-          10.54507
+          0.0,
+          15.0,
+          0.0
         ],
         "rotation": [
-          -0.4266001,
-          0.3394444,
-          0.1767035,
-          0.8194912
+          -0.7071068,
+          0.0,
+          0.0,
+          0.7071068
         ],
         "scale": [
           1,
@@ -134,10 +134,40 @@
           "source": "scripts/camera.decay",
           "script": "CityCamera",
           "properties": {
-            "distance": 26.0
+            "distance": 15.0,
+            "original": false
           }
         }
       }
+    },
+    {
+      "id": "planning-grid",
+      "name": "planning-grid",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/grid/grid-48.glb",
+          "layer": 0
+        }
+      },
+      "disabled": true
     },
     {
       "id": "ground",
@@ -215,14 +245,20 @@
             "homes_wide_alt": "prefabs/homes-wide-alt.prefab",
             "homes_square": "prefabs/homes-square.prefab",
             "homes_square_alt": "prefabs/homes-square-alt.prefab",
+            "homes_deep": "prefabs/homes-deep.prefab",
+            "homes_deep_alt": "prefabs/homes-deep-alt.prefab",
             "shops_wide": "prefabs/shops-wide.prefab",
             "shops_wide_alt": "prefabs/shops-wide-alt.prefab",
             "shops_square": "prefabs/shops-square.prefab",
             "shops_square_alt": "prefabs/shops-square-alt.prefab",
+            "shops_deep": "prefabs/shops-deep.prefab",
+            "shops_deep_alt": "prefabs/shops-deep-alt.prefab",
             "works_wide": "prefabs/works-wide.prefab",
             "works_wide_alt": "prefabs/works-wide-alt.prefab",
             "works_square": "prefabs/works-square.prefab",
             "works_square_alt": "prefabs/works-square-alt.prefab",
+            "works_deep": "prefabs/works-deep.prefab",
+            "works_deep_alt": "prefabs/works-deep-alt.prefab",
             "hospital_square": "prefabs/hospital-square.prefab",
             "road_0": "prefabs/road-0.prefab",
             "road_1": "prefabs/road-1.prefab",
@@ -245,6 +281,15 @@
             "lot_works": "prefabs/lot-works.prefab",
             "cursor": "prefabs/cursor.prefab",
             "cursor_bad": "prefabs/cursor-bad.prefab",
+            "ripple": "prefabs/ripple.prefab",
+            "glimmer": "prefabs/glimmer.prefab",
+            "gull": "prefabs/gull.prefab",
+            "windows_lit": "prefabs/windows-lit.prefab",
+            "plan_street": "prefabs/plan-street.prefab",
+            "plan_corner": "prefabs/plan-corner.prefab",
+            "plan_home": "prefabs/plan-home.prefab",
+            "plan_shop": "prefabs/plan-shop.prefab",
+            "plan_works": "prefabs/plan-works.prefab",
             "map_covered": "prefabs/map-covered.prefab",
             "area_frame": "prefabs/area-frame.prefab",
             "map_new": "prefabs/map-new.prefab",
@@ -431,6 +476,213 @@
           ]
         }
       }
+    },
+    {
+      "id": "camera-tools",
+      "name": "camera-tools",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 110,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "camera-tools",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud"
+    },
+    {
+      "id": "zoom-in",
+      "name": "zoom-in",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Zoom in"
+        },
+        "weave.style": {
+          "classes": [
+            "camera-button"
+          ]
+        }
+      },
+      "parent": "camera-tools"
+    },
+    {
+      "id": "zoom-in-glyph",
+      "name": "zoom-in-glyph",
+      "components": {
+        "sindri.ui.text": {
+          "text": "+",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "camera-glyph"
+          ]
+        }
+      },
+      "parent": "zoom-in"
+    },
+    {
+      "id": "town-center",
+      "name": "town-center",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Find town hall"
+        },
+        "weave.style": {
+          "classes": [
+            "camera-button"
+          ]
+        }
+      },
+      "parent": "camera-tools"
+    },
+    {
+      "id": "town-center-icon",
+      "name": "town-center-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/hall.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "camera-icon"
+          ]
+        }
+      },
+      "parent": "town-center"
+    },
+    {
+      "id": "zoom-out",
+      "name": "zoom-out",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Zoom out"
+        },
+        "weave.style": {
+          "classes": [
+            "camera-button"
+          ]
+        }
+      },
+      "parent": "camera-tools"
+    },
+    {
+      "id": "zoom-out-glyph",
+      "name": "zoom-out-glyph",
+      "components": {
+        "sindri.ui.text": {
+          "text": "\u2212",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "camera-glyph"
+          ]
+        }
+      },
+      "parent": "zoom-out"
     },
     {
       "id": "topstack",
@@ -7475,7 +7727,7 @@
       "name": "item-homes-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/homes.png",
+          "texture": "textures/atlas/village-0.png",
           "tint": [
             1,
             1,
@@ -7487,7 +7739,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -7641,7 +7893,7 @@
       "name": "item-shops-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/shops.png",
+          "texture": "textures/atlas/village-8.png",
           "tint": [
             1,
             1,
@@ -7653,7 +7905,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -7807,7 +8059,7 @@
       "name": "item-works-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/works.png",
+          "texture": "textures/atlas/village-12.png",
           "tint": [
             1,
             1,
@@ -7819,7 +8071,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -8007,7 +8259,7 @@
       "name": "item-power-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/power.png",
+          "texture": "textures/atlas/civic-11.png",
           "tint": [
             1,
             1,
@@ -8019,7 +8271,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -8115,7 +8367,7 @@
       "name": "item-wind-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/wind.png",
+          "texture": "textures/atlas/land-7.png",
           "tint": [
             1,
             1,
@@ -8127,7 +8379,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -8274,7 +8526,7 @@
       "name": "item-tower-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/tower.png",
+          "texture": "textures/atlas/land-6.png",
           "tint": [
             1,
             1,
@@ -8286,7 +8538,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -8467,7 +8719,7 @@
       "name": "item-clinic-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/clinic.png",
+          "texture": "textures/atlas/civic-12.png",
           "tint": [
             1,
             1,
@@ -8479,7 +8731,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -8626,7 +8878,7 @@
       "name": "item-school-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/school.png",
+          "texture": "textures/atlas/civic-13.png",
           "tint": [
             1,
             1,
@@ -8638,7 +8890,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -8785,7 +9037,7 @@
       "name": "item-police-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/police.png",
+          "texture": "textures/atlas/civic-14.png",
           "tint": [
             1,
             1,
@@ -8797,7 +9049,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -8944,7 +9196,7 @@
       "name": "item-fire-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/fire.png",
+          "texture": "textures/atlas/civic-15.png",
           "tint": [
             1,
             1,
@@ -8956,7 +9208,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -9103,7 +9355,7 @@
       "name": "item-hospital-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/clinic.png",
+          "texture": "textures/atlas/civic-12.png",
           "tint": [
             1,
             1,
@@ -9115,7 +9367,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -9296,7 +9548,7 @@
       "name": "item-park-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/park.png",
+          "texture": "textures/atlas/land-10.png",
           "tint": [
             1,
             1,
@@ -9308,7 +9560,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -9404,7 +9656,7 @@
       "name": "item-playground-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/playground.png",
+          "texture": "textures/atlas/land-8.png",
           "tint": [
             1,
             1,
@@ -9416,7 +9668,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -9563,7 +9815,7 @@
       "name": "item-plaza-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/plaza.png",
+          "texture": "textures/atlas/land-9.png",
           "tint": [
             1,
             1,
@@ -9575,7 +9827,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -9722,7 +9974,7 @@
       "name": "item-tree-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/tree.png",
+          "texture": "textures/atlas/land-1.png",
           "tint": [
             1,
             1,
@@ -9734,7 +9986,7 @@
         },
         "weave.style": {
           "classes": [
-            "item-icon"
+            "item-art"
           ]
         }
       },
@@ -10935,6 +11187,66 @@
       "parent": "plan-cancel"
     },
     {
+      "id": "plan-turn",
+      "name": "plan-turn",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Swap street corner"
+        },
+        "weave.style": {
+          "classes": [
+            "action"
+          ]
+        }
+      },
+      "parent": "actions",
+      "disabled": true
+    },
+    {
+      "id": "plan-turn-label",
+      "name": "plan-turn-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Flip bend",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "action-label"
+          ]
+        }
+      },
+      "parent": "plan-turn"
+    },
+    {
       "id": "plan-build",
       "name": "plan-build",
       "components": {
@@ -11173,7 +11485,7 @@
       "name": "browse-build-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/zones.png",
+          "texture": "textures/atlas/roads.png",
           "tint": [
             1,
             1,
@@ -11185,7 +11497,7 @@
         },
         "weave.style": {
           "classes": [
-            "tool-icon"
+            "print-icon"
           ]
         }
       },
@@ -11196,7 +11508,7 @@
       "name": "browse-build-label",
       "components": {
         "sindri.ui.text": {
-          "text": "Build",
+          "text": "Roads",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -11215,6 +11527,342 @@
         }
       },
       "parent": "browse-build"
+    },
+    {
+      "id": "quick-homes",
+      "name": "quick-homes",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Homes"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "shortcut"
+          ]
+        }
+      },
+      "parent": "dock",
+      "disabled": true
+    },
+    {
+      "id": "quick-homes-icon",
+      "name": "quick-homes-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/atlas/land-12.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "print-square"
+          ]
+        }
+      },
+      "parent": "quick-homes"
+    },
+    {
+      "id": "quick-homes-label",
+      "name": "quick-homes-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Homes",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "quick-homes"
+    },
+    {
+      "id": "quick-shops",
+      "name": "quick-shops",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Shops"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "shortcut"
+          ]
+        }
+      },
+      "parent": "dock",
+      "disabled": true
+    },
+    {
+      "id": "quick-shops-icon",
+      "name": "quick-shops-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/atlas/land-13.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "print-square"
+          ]
+        }
+      },
+      "parent": "quick-shops"
+    },
+    {
+      "id": "quick-shops-label",
+      "name": "quick-shops-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Shops",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "quick-shops"
+    },
+    {
+      "id": "quick-works",
+      "name": "quick-works",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Works"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "shortcut"
+          ]
+        }
+      },
+      "parent": "dock",
+      "disabled": true
+    },
+    {
+      "id": "quick-works-icon",
+      "name": "quick-works-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/atlas/land-14.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "print-square"
+          ]
+        }
+      },
+      "parent": "quick-works"
+    },
+    {
+      "id": "quick-works-label",
+      "name": "quick-works-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Works",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "quick-works"
+    },
+    {
+      "id": "quick-parks",
+      "name": "quick-parks",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Parks"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "shortcut"
+          ]
+        }
+      },
+      "parent": "dock",
+      "disabled": true
+    },
+    {
+      "id": "quick-parks-icon",
+      "name": "quick-parks-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/atlas/land-10.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "print-square"
+          ]
+        }
+      },
+      "parent": "quick-parks"
+    },
+    {
+      "id": "quick-parks-label",
+      "name": "quick-parks-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Parks",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "quick-parks"
     },
     {
       "id": "tool-look",

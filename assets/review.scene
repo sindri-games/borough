@@ -22,11 +22,11 @@
           ],
           "ambient_intensity": 0.55,
           "ambient_occlusion": {
-            "enabled": true,
+            "enabled": false,
             "strength": 0.5
           },
           "shadows": {
-            "enabled": true,
+            "enabled": false,
             "distance": 40.0,
             "map_size": 2048,
             "bias": 0.0015
@@ -46,13 +46,13 @@
           },
           "post_process": {
             "exposure": 0.0,
-            "contrast": 1.05,
-            "saturation": 1.08,
+            "contrast": 0.96,
+            "saturation": 0.91,
             "tone_mapping": "aces",
             "vignette": 0.12
           },
           "bloom": {
-            "enabled": true,
+            "enabled": false,
             "threshold": 0.6,
             "knee": 0.2,
             "intensity": 0.15,
@@ -99,15 +99,15 @@
       "name": "Camera",
       "transform_3d": {
         "position": [
-          14.19529,
-          28.67032,
-          13.69529
+          0.0,
+          35.0,
+          -0.5
         ],
         "rotation": [
-          -0.4266001,
-          0.3394444,
-          0.1767035,
-          0.8194912
+          -0.7071068,
+          0.0,
+          0.0,
+          0.7071068
         ],
         "scale": [
           1,
@@ -1245,6 +1245,62 @@
       }
     },
     {
+      "id": "homes-deep",
+      "name": "homes-deep",
+      "transform_3d": {
+        "position": [
+          -5.125,
+          0,
+          7.55
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/homes-deep.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "homes-deep-alt",
+      "name": "homes-deep-alt",
+      "transform_3d": {
+        "position": [
+          -3.0749999999999997,
+          0,
+          7.55
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/homes-deep-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "shops-wide",
       "name": "shops-wide",
       "transform_3d": {
@@ -1357,6 +1413,62 @@
       }
     },
     {
+      "id": "shops-deep",
+      "name": "shops-deep",
+      "transform_3d": {
+        "position": [
+          -1.025,
+          0,
+          7.55
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/shops-deep.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "shops-deep-alt",
+      "name": "shops-deep-alt",
+      "transform_3d": {
+        "position": [
+          1.025,
+          0,
+          7.55
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/shops-deep-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "works-wide",
       "name": "works-wide",
       "transform_3d": {
@@ -1464,6 +1576,62 @@
       "components": {
         "sindri.model": {
           "asset": "models/large/works-square-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "works-deep",
+      "name": "works-deep",
+      "transform_3d": {
+        "position": [
+          3.0749999999999997,
+          0,
+          7.55
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/works-deep.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "works-deep-alt",
+      "name": "works-deep-alt",
+      "transform_3d": {
+        "position": [
+          5.125,
+          0,
+          7.55
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/works-deep-alt.glb",
           "layer": 0
         }
       }

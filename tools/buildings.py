@@ -1,25 +1,12 @@
 #!/usr/bin/env python3
 """Borough's building generator: every building, road and lot as a GLB.
 
-Nothing here is modelled by hand. A building is a zone (homes, shops,
-works), a density (1 small, 2 middling, 3 big) and a variant; the same
-seed always gives the same model, so the output is reproducible and the
-models are not committed by accident of taste.
+Printed lots use artwork from assets/textures/atlas. Roads, shorelines,
+overlays, people and vehicles use geometry. Each grid cell is one world unit.
+The north-up camera reads X from left to right and Z from top to bottom.
 
-    python3 tools/buildings.py            # writes assets/models and assets/prefabs
-
-One grid cell is one world unit. A model stands on y = 0, centred on its
-cell, and faces -Z (north, towards the top of the screen at the start); the
-game turns it to face the road it was built beside. Keep every building
-inside the cell's 0.86 footprint so neighbours never touch.
-
-Roads are drawn once per neighbour mask (N=1, E=2, S=4, W=8), sixteen tiles,
-so the game never has to rotate one: it picks `road-<mask>` and places it.
-
-Why a fixed catalogue instead of a unique model per lot: the engine does not
-instance or batch 3D draws yet (see the engine's docs/parity.md, 3D view
-culling). A small set of repeated models is what instancing will make cheap,
-so the catalogue stays small on purpose.
+    python3 tools/buildings.py
+    python3 tools/scene.py
 """
 import argparse
 import hashlib
@@ -44,14 +31,27 @@ VARIANTS = 4
 # Soft, readable colours that stay apart from each other at phone size. A new
 # colour goes here, never inline in a builder.
 MATERIALS = {
-    "grass": Material("#91c574", 0.95),
+    "plan-mint": Material("#b4ef8d"),
+    "plan-ink": Material("#21492c"),
+    "bank": Material("#9fb350"),
+    "glint": Material("#fff9dc", emissive="#faefc2", strength=0.45),
+    "spark": Material("#ffbd36", emissive="#ffad24", strength=1.0),
+    "gull": Material("#33404a"),
+    "dusk": Material("#d48632", emissive="#ef9123", strength=0.4),
+    "blueprint": Material("#407272"),
+    "grid": Material("#d3d192"),
+    "print-summer": Material("#ffffff", alpha_cutoff=0.5),
+    "print-spring": Material("#eaffee", alpha_cutoff=0.5),
+    "print-autumn": Material("#ffd6ad", alpha_cutoff=0.5),
+    "print-winter": Material("#e8f1ff", alpha_cutoff=0.5),
+    "grass": Material("#ffffff", 0.95),
     "grass-edge": Material("#5f8a4c", 0.95),
     "soil": Material("#8a6a4f", 0.95),
     "lot-homes": Material("#b9e0a5", 0.9),
     "lot-shops": Material("#a9cdf0", 0.9),
     "lot-works": Material("#f3d48f", 0.9),
-    "asphalt": Material("#4b4f58", 0.9),
-    "kerb": Material("#c9c4b8", 0.9),
+    "asphalt": Material("#62584f", 0.9),
+    "kerb": Material("#f2dcb7", 0.9),
     "paint": Material("#efe8d4", 0.7),
     "wall-cream": Material("#f2e6cc", 0.85),
     "wall-sand": Material("#e4cfa8", 0.85),
@@ -99,7 +99,7 @@ MATERIALS = {
     "pond": Material("#5ba3d0", 0.2, 0.1),
     "plant-wall": Material("#c9c3b8", 0.85),
     "plant-stripe": Material("#d0503f", 0.8),
-    "water": Material("#36adc8", 0.32, 0.08),
+    "water": Material("#ffffff", 0.32, 0.08),
     "shallows": Material("#69c9c3", 0.38),
     "foam": Material("#c3eee0", 0.45),
     "spruce": Material("#266456", 0.95),
@@ -151,11 +151,11 @@ MATERIALS = {
 # Same meshes and surface textures in every season. Only the landscape
 # palette changes, so the silhouettes and occupied space stay identical.
 SEASON_COLORS = {
-    "spring": {"grass": "#a8c87e", "grass-edge": "#7b9c5b", "park-grass": "#97b374",
+    "spring": {"grass": "#eaffee", "grass-edge": "#7b9c5b", "park-grass": "#97b374",
                "tree": "#eaa5b1", "tree-dark": "#619d50"},
-    "autumn": {"grass": "#b7a36c", "grass-edge": "#87764b", "park-grass": "#b5a469",
+    "autumn": {"grass": "#ffd6ad", "grass-edge": "#87764b", "park-grass": "#b5a469",
                "tree": "#c86336", "tree-dark": "#e2a143"},
-    "winter": {"grass": "#e0e8e6", "grass-edge": "#9baeb4", "park-grass": "#dde7e6",
+    "winter": {"grass": "#e8f1ff", "grass-edge": "#9baeb4", "park-grass": "#dde7e6",
                "tree": "#d4e1df", "tree-dark": "#567779",
                "spruce": "#416768", "spruce-tip": "#d7e8e8"},
 }
@@ -546,6 +546,87 @@ def cursor(mesh, material="cursor"):
         mesh.box(material, (0, 0.04, sx * 0.46), (0.98, 0.05, 0.06))
 
 
+def planned_home(mesh, zone="homes"):
+    """A dotted house on mint paper for a street-facing home plan."""
+    mesh.box("plan-mint" if zone == "homes" else f"lot-{zone}", (0, 0.02, 0), (0.97, 0.01, 0.97))
+    for sign in (-1, 1):
+        mesh.box("plan-ink", (sign * 0.48, 0.03, 0), (0.02, 0.005, 0.98))
+        mesh.box("plan-ink", (0, 0.03, sign * 0.48), (0.98, 0.005, 0.02))
+    outline = [(-0.25, 0.24), (0.25, 0.24), (0.25, -0.07), (0.32, -0.07),
+               (0, -0.32), (-0.32, -0.07), (-0.25, -0.07), (-0.25, 0.24)]
+    if zone == "shops":
+        outline = [(-.23, .24), (.23, .24), (.23, -.03), (.32, -.03), (.23, -.24),
+                   (-.23, -.24), (-.32, -.03), (.23, -.03), (-.23, -.03), (-.23, .24)]
+    elif zone == "works":
+        outline = [(-.30, .22), (.30, .22), (.30, -.33), (.20, -.33), (.20, -.03),
+                   (.04, -.18), (.04, -.03), (-.13, -.18), (-.13, -.03), (-.30, -.18), (-.30, .22)]
+    for (x, z), (u, v) in zip(outline, outline[1:]):
+        length = math.hypot(u - x, v - z)
+        count = max(1, round(length / 0.085))
+        for i in range(count):
+            t = (i + 0.5) / count
+            mesh.box("plan-ink", (x + (u - x) * t, 0.031, z + (v - z) * t),
+                     (length * 0.73 / count, 0.005, 0.022),
+                     rotation=(0, math.degrees(math.atan2(z - v, u - x)), 0))
+
+
+def ripple(mesh):
+    """Broken rings leave the painted water visible between wavelets."""
+    for start, end, radius in ((10, 85, .27), (108, 170, .27), (213, 330, .24), (24, 112, .15)):
+        for angle in range(start, end, 12):
+            a = math.radians(angle)
+            mesh.box("glint", (radius * math.cos(a), .01, radius * math.sin(a)),
+                     (.018, .006, radius * .22), rotation=(0, -angle, 0))
+
+
+def glimmer(mesh):
+    for i in range(6):
+        angle = math.pi * i / 3
+        r = .38 if i % 2 else .49
+        x, z = math.cos(angle) * r, math.sin(angle) * r
+        for w, d in ((.045, .16), (.14, .042)):
+            mesh.box("spark" if i % 2 else "glint", (x, .025, z), (w, .008, d))
+
+
+def gull(mesh):
+    for sign in (-1, 1):
+        mesh.box("gull", (0, .02, sign * .086), (.055, .01, .18), rotation=(0, sign * 25, 0))
+        mesh.box("glint", (.012, .031, sign * .086), (.03, .008, .145), rotation=(0, sign * 25, 0))
+        mesh.box("gull", (.009, .02, sign * .215), (.032, .01, .13), rotation=(0, -sign * 34, 0))
+    mesh.box("glint", (0, .035, 0), (.18, .01, .04))
+
+
+def windows_lit(mesh):
+    for x in (-.19, .19):
+        mesh.box("dusk", (x, .01, .14), (.073, .01, .078))
+        for dx in (-.015, .015):
+            mesh.box("spark", (x + dx, .02, .14), (.018, .008, .052))
+
+
+def road_guide(mesh):
+    mesh.box("blueprint", (0, .025, 0), (.96, .01, .56))
+    for sign in (-1, 1):
+        mesh.box("plan-mint", (0, .028, sign * .37), (.96, .01, .16))
+    for x in (-.32, 0, .32):
+        mesh.box("glint", (x, .033, 0), (.15, .004, .025))
+
+
+def plan_corner(mesh):
+    # Exit east and south. Rotate this one piece to match the two legs.
+    mesh.box("plan-mint", (0, .018, 0), (.90, .01, .90))
+    mesh.box("blueprint", (.10, .025, 0), (.76, .01, .56))
+    mesh.box("blueprint", (0, .025, .38), (.56, .01, .20))
+    for x, z in ((0, 0), (.32, 0), (0, .32)):
+        mesh.box("glint", (x, .033, z), (.025, .004, .15) if z else (.15, .004, .025))
+
+
+def planning_grid(mesh, size):
+    for i in range(1, size):
+        at = i - size / 2
+        mesh.box("grid", (at, 0.003, 0), (0.024, 0.001, size))
+        mesh.box("grid", (0, 0.003, at), (size, 0.001, 0.024))
+
+
 def area_frame(mesh):
     """Dash the 8×8 boundary at tile scale so it never widens over roads."""
     for sign in (-1, 1):
@@ -891,6 +972,22 @@ def woods(mesh, r):
 def water(mesh, mask):
     """Continuous lake surface with shallow coves along the land edges."""
     mesh.box("water", (0, 0.004, 0), (1, 0.008, 1))
+    for i in range(4):
+        if mask & ((1 << i) | (1 << ((i + 1) % 4))):
+            continue
+        sx = 1 if i in (0, 1) else -1
+        sz = 1 if i in (1, 2) else -1
+        for material, inset, y in (("shallows", .21, .031), ("foam", .14, .032),
+                                   ("sand", .12, .033), ("bank", .052, .034)):
+            arc = []
+            for step in range(11):
+                angle = step * math.pi / 20
+                r = .44 - inset
+                arc.append((sx * (.06 + r * math.sin(angle)), y, sz * (.06 + r * math.cos(angle))))
+            tip = (sx * .5, y, sz * .5)
+            arc = [(sx * .06, y, sz * .5), *arc, (sx * .5, y, sz * .06)]
+            for left, right in zip(arc, arc[1:]):
+                mesh.polygon(material, [tip, left, right], (0, 0, 0))
     sides = [(0, -1), (1, 0), (0, 1), (-1, 0)]
     for i, (dx, dz) in enumerate(sides):
         if mask & (1 << i):
@@ -1134,7 +1231,7 @@ def catalogue():
                 build = BUILDERS[(zone, density)]
                 items.append((name, "buildings", lambda m, n=name, b=build, v=variant: b(m, rng_for(n), v)))
     for zone in ZONES:
-        for shape in ("wide", "square"):
+        for shape in ("wide", "square", "deep"):
             for alternate in (False, True):
                 name = f"{zone}-{shape}" + ("-alt" if alternate else "")
                 items.append((name, "large", lambda m, z=zone, q=shape == "square", a=alternate: large_building(m, z, q, a)))
@@ -1145,6 +1242,14 @@ def catalogue():
         items.append((f"lot-{zone}", "lots", lambda m, z=zone: lot(m, z)))
     items.append(("cursor", "ui", cursor))
     items.append(("cursor-bad", "ui", lambda m: cursor(m, "cursor-bad")))
+    items.extend([("ripple", "ui", ripple), ("glimmer", "ui", glimmer),
+                  ("gull", "ui", gull), ("windows-lit", "ui", windows_lit),
+                  ("plan-street", "ui", road_guide), ("plan-corner", "ui", plan_corner)])
+    items.append(("plan-home", "ui", planned_home))
+    items.append(("plan-shop", "ui", lambda m: planned_home(m, "shops")))
+    items.append(("plan-works", "ui", lambda m: planned_home(m, "works")))
+    for size in (24, 48):
+        items.append((f"grid-{size}", "grid", lambda m, n=size: planning_grid(m, n)))
     items.append(("map-covered", "ui", lambda m: cursor(m, "map-covered")))
     items.append(("area-frame", "ui", area_frame))
     items.append(("map-new", "ui", lambda m: cursor(m, "map-new")))
@@ -1208,15 +1313,92 @@ def bounds(mesh):
 TEXTURES = textures.library()
 
 
+# The atlas is sliced into individual textures so a model embeds just its
+# illustration. A shallow base keeps the print clear of the terrain.
+ATLAS = ASSETS / "textures" / "atlas"
+PLATES = {
+    "tree": "land-1", "woods-1": "land-2", "woods-2": "land-3",
+    "ridge-1": "land-4", "ridge-2": "land-5", "water-tower": "land-6",
+    "wind-turbine": "land-7", "playground": "land-8", "plaza": "land-9",
+    "park": "land-10", "town-hall": "land-11", "power-plant": "civic-11",
+    "clinic": "civic-12", "school": "civic-13", "police": "civic-14",
+    "fire-station": "civic-15", "hospital-square": "civic-12",
+}
+
+
+def illustration(name, folder):
+    season = "summer"
+    if folder == "seasonal":
+        name, season = name.rsplit("-", 1)
+    base = name.removesuffix("-alt")
+    plate = PLATES.get(base)
+    if base in ("tree", "woods-1", "woods-2"):
+        if season == "autumn" and base != "woods-2":
+            plate = "nature-0"
+        if season == "winter":
+            plate = "nature-15"
+    width = depth = 0.92
+    height = 0.025
+    flip = name.endswith("-alt")
+    zone = name.split("-")[0]
+    if zone in ZONES:
+        row = ZONES.index(zone)
+        if folder == "large":
+            plate = f"civic-{row * 4 + (2 if row == 2 else 3)}"
+        else:
+            _, density, variant = name.split("-")
+            density, variant = int(density), int(variant)
+            flip = variant % 2 == 0
+            width -= 0.018 * (variant - 1)
+            depth -= 0.024 * (4 - variant)
+            height += density * 0.006
+            column = density - 1
+            if row != 2 and density > 1 and variant > 2:
+                column += 1
+            plate = f"civic-{row * 4 + column}"
+            if density == 1:
+                plate = f"village-{(0, 8, 12)[row] + variant - 1}"
+                flip = False
+            elif density == 2 and zone == "homes":
+                plate = f"village-{4 + variant - 1}"
+                flip = False
+    if plate is None:
+        return None
+    if folder == "large":
+        width = 0.92 if "-deep" in name else 1.92
+        depth = 0.92 if "-wide" in name else 1.92
+    mesh = Mesh()
+    ink = "print-" + season
+    mesh.box(ink, (0, height / 2, 0), (width, height, depth))
+
+    def uv(p, normal):
+        # A two-lot row repeats the artwork instead of stretching it.
+        u = p[0] / width * (2 if "-wide" in name else 1)
+        v = p[2] / depth * (2 if "-deep" in name else 1)
+        return (0 if "-wide" in name else 0.5) + (-u if flip else u), (0 if "-deep" in name else 0.5) + v
+
+    return mesh, {ink: ({"baseColorTexture": (ATLAS / f"{plate}.png").read_bytes()}, uv)}
+
+
 def build(out_dir):
     """Write every model, its prefab and catalogue.json under `out_dir`."""
     entries = []
     for name, folder, make in catalogue():
         mesh = Mesh()
-        make(mesh)
+        printed = illustration(name, folder)
+        if printed:
+            mesh, used = printed
+        else:
+            make(mesh)
+            used = {m: t for m, t in TEXTURES.items() if m in mesh.groups and mesh.groups[m][2]}
+            if name.startswith("ground"):
+                used["grass"] = ({"baseColorTexture": (ATLAS / "land-0.png").read_bytes()},
+                                 lambda p, n: (p[0] / 5, p[2] / 5))
+            if name.startswith("water-") and folder == "land":
+                used["water"] = ({"baseColorTexture": (ATLAS / "land-15.png").read_bytes()},
+                                 lambda p, n: (p[0] + 0.5, p[2] + 0.5))
         model = out_dir / "models" / folder / f"{name}.glb"
         model.parent.mkdir(parents=True, exist_ok=True)
-        used = {m: t for m, t in TEXTURES.items() if m in mesh.groups and mesh.groups[m][2]}
         materials = MATERIALS
         if folder == "seasonal":
             colors = SEASON_COLORS[name.rsplit("-", 1)[1]]

@@ -1,24 +1,26 @@
 # A planned first row serves a second row before Build. Resizing can add a
 # third row, which is still valid zoning but will have to wait for a road.
 wait:0.2
+# Centre the same map cells on every viewport.
+key:Z
 key:P
 key:Digit2
 key:ArrowRight
 key:ArrowRight
 key:Enter
 key:Digit3
-move:676,418
+move:707,382
 down
-move:640,388
+move:662,382
 up
 wait:0.1
 expect:planned=2
 expect:plan_direct=1
 expect:plan_second_row=1
 expect:plan_roadless=0
-move:640,388
+move:662,382
 down
-move:605,360
+move:618,382
 up
 wait:0.1
 expect:planned=3

@@ -25,8 +25,9 @@ wait:0.1
 expect:camera_distance=112
 shot:coastal-inlets
 key:P
-# New regions are governed: roads are commissioned, but trees are planted by hand.
-expect:planning_mode=1
+# New towns allow direct construction.
+expect:planning_mode=0
+key:Digit6
 key:Digit6
 expect:tool=16
 set:cursor_x=5
@@ -64,6 +65,7 @@ key:V
 wait:0.1
 shot:lake-country
 key:P
+key:Digit6
 key:Digit6
 set:cursor_x=47
 set:cursor_z=24

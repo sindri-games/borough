@@ -29,7 +29,8 @@ def color(hex_color):
 
 
 class Material:
-    def __init__(self, base, roughness=0.85, metallic=0.0, emissive=None, strength=1.0):
+    def __init__(self, base, roughness=0.85, metallic=0.0, emissive=None, strength=1.0, *, alpha_cutoff=None):
+        self.alpha_cutoff = alpha_cutoff
         self.base = color(base)
         self.roughness = roughness
         self.metallic = metallic
@@ -203,6 +204,8 @@ class Mesh:
                 },
                 "emissiveFactor": [min(1.0, c) for c in material.emissive],
             })
+            if material.alpha_cutoff is not None:
+                gltf_materials[-1].update(alphaMode="MASK", alphaCutoff=material.alpha_cutoff)
             if max(material.emissive) > 1.0:
                 strength = max(material.emissive)
                 gltf_materials[-1]["emissiveFactor"] = [c / strength for c in material.emissive]

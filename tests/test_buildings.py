@@ -38,7 +38,7 @@ class Generated(unittest.TestCase):
 
     def test_multi_tile_models_fit_their_footprints(self):
         for zone in buildings.ZONES:
-            for shape, width, depth in (("wide", 2, 1), ("square", 2, 2)):
+            for shape, width, depth in (("wide", 2, 1), ("deep", 1, 2), ("square", 2, 2)):
                 for finish in ("", "-alt"):
                     name = f"{zone}-{shape}{finish}"
                     entry = self.entries[name]
@@ -92,6 +92,25 @@ class Generated(unittest.TestCase):
         buildings.area_frame(mesh)
         for x, _, z in mesh.groups["area-line"][0]:
             self.assertGreaterEqual(max(abs(x), abs(z)), 3.9)
+
+    def test_illustrations_leave_the_terrain_visible(self):
+        from PIL import Image
+        for name, folder, _ in buildings.catalogue():
+            if not buildings.illustration(name, folder):
+                continue
+            data = (self.out / self.entries[name]["model"]).read_bytes()
+            length = struct.unpack_from("<I", data, 12)[0]
+            model = json.loads(data[20:20 + length])
+            self.assertEqual(model["materials"][0].get("alphaMode"), "MASK", name)
+        for pattern in ("village-*", "civic-*", "nature-*", "land-*"):
+            for path in buildings.ATLAS.glob(pattern + ".png"):
+                if path.stem in ("land-0", "land-15"):
+                    continue  # Ground and water fill a tile.
+                with Image.open(path) as image:
+                    low, high = image.getchannel("A").getextrema()
+                    self.assertEqual(low, 0, path)
+                    self.assertGreater(high, 127, path)
+                    self.assertEqual(image.getpixel((0, 0))[-1], 0, path)
 
     def test_sixteen_road_masks(self):
         self.assertEqual(sorted(n for n in self.entries if n.startswith("road-")),
