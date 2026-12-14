@@ -1,4 +1,4 @@
-// The borough camera: a three-quarter view looking down on a point of the
+// The borough camera: a north-up view looking down on a point of the
 // ground. Two fingers (or the right mouse button, or a drag with the Look
 // tool) pan, pinch zooms; on a keyboard WASD pans and Q/E zoom. One finger
 // with a building tool belongs to City, which paints with it.
@@ -7,13 +7,13 @@
 // scaled by how far away the camera is so a drag keeps the ground under the
 // finger at every zoom.
 
-shared const CAMERA_YAW: number = 0.7853982;     // 45 degrees: streets run corner to corner
-shared const CAMERA_PITCH: number = 0.9599311;   // 55 degrees down
+shared const CAMERA_YAW: number = 0.0;
+shared const CAMERA_PITCH: number = 1.57079632679;
 const NEAREST: number = 6.0;
 const FARTHEST: number = 34.0;
 
 script CityCamera {
-    @export var distance: number = 26.0;
+    @export var distance: number = 15.0;
     var target_x: number = 0.0;
     var target_z: number = 0.0;
     var two_fingers: bool = false;
@@ -22,6 +22,16 @@ script CityCamera {
     var was_following: bool = false;
     var comparing: bool = false;
     var compare_offset: number = 0.0;
+
+    fn start() {
+        // The original town hall is northwest of centre. Keep its street
+        // clear of the status strip on narrow and ultrawide screens.
+        if distance == 28.0 && (Viewport.aspect < 1.0 || Viewport.aspect > 2.0) {
+            target_x = -2.5;
+            target_z = -3.5;
+            distance = 15.0;
+        }
+    }
 
     fn update(dt: number) {
         if Game.region_panel > 0.0 { return; }
@@ -33,7 +43,6 @@ script CityCamera {
             zoom_rate = 24.0;
         }
         if comparing && Game.planning_panel == 0.0 {
-            target_x -= compare_offset;
             target_z -= compare_offset;
             comparing = false;
         }
@@ -65,12 +74,12 @@ script CityCamera {
                     // vertical FOV the usable portrait band is about 1/5
                     // of the screen, centered near 20% of its height.
                     comparing = true;
-                    distance = min(farthest * 2.5, max(distance, Game.planning_diagonal * 7.4));
+                    distance = min(farthest * 2.5, max(distance, Game.planning_depth * 7.4));
                     if Game.world_size > ORIGINAL_SIZE { distance = min(distance, farthest); }
-                    offset = distance * 0.168;
+                    offset = distance * 0.192;
                     compare_offset = offset;
                 }
-                target_x = Game.planning_x + offset;
+                target_x = Game.planning_x;
                 target_z = Game.planning_z + offset;
             } else {
                 distance = max(12.0, 8.0 + Game.planning_span * 1.75);
@@ -79,8 +88,8 @@ script CityCamera {
                     offset = distance * 0.32;
                     if has_wider_preview { offset = distance * 0.27; }
                 }
-                target_x = Game.planning_x + offset;
-                target_z = Game.planning_z - offset;
+                target_x = Game.planning_x + offset * 1.4142;
+                target_z = Game.planning_z;
             }
         }
         // Screen right and screen up, as directions on the ground.

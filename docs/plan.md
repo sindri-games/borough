@@ -24,7 +24,7 @@ the pace of the day rather than waiting on a month that takes hours of play.
 
 In **Council** mode (once called Governing) the borough is run, not built by
 hand: developers and the municipal planners propose, and the mayor decides.
-New regions start in Council. Open **Council** in the dock (or press J) to
+New regions start in Sandbox. Choose Council in Settings to switch modes. Open **Council** in the dock (or press J) to
 review proposals; its badge counts what waits on the agenda. The mode, the
 hour the council sits and whether a meeting pauses the clock are in
 **Settings** (the gear in the status strip, or on the title menu for new
@@ -262,7 +262,7 @@ newly covered tiles. Utility previews follow roads and show which zoned lots
 can connect. Parks and schools use local tile coverage. Replacing a
 source excludes its old connections from the preview. The inspector shows road and utility status,
 health, schooling and safety, and highlights a selected multi-tile property.
-A steady wind blows east, diagonally down and right on screen. Plumes rise
+A steady wind blows east, to the right on the north-up map. Plumes rise
 from coal and industrial chimneys and drift with the wind. **Pollution** shows
 where they reach the ground. Smoke spreads farther and wider downwind, and the
 same footprint affects residents' happiness and warns when planning homes.

@@ -52,13 +52,13 @@ def environment(sky=False):
             "background": [0.62, 0.8, 0.92, 1.0],
             "ambient_color": [0.86, 0.9, 1.0],
             "ambient_intensity": 0.55,
-            "ambient_occlusion": {"enabled": True, "strength": 0.5},
-            "shadows": {"enabled": True, "distance": 40.0, "map_size": 2048, "bias": 0.0015},
+            "ambient_occlusion": {"enabled": False, "strength": 0.5},
+            "shadows": {"enabled": False, "distance": 40.0, "map_size": 2048, "bias": 0.0015},
             "fog": {"enabled": True, "color": [0.62, 0.8, 0.92], "density": 0.0, "distance": 70.0,
                     "start": 40.0, "height": 0.0, "height_falloff": 0.0},
-            "post_process": {"exposure": 0.0, "contrast": 1.05, "saturation": 1.08,
+            "post_process": {"exposure": 0.0, "contrast": 0.96, "saturation": 0.91,
                              "tone_mapping": "aces", "vignette": 0.12},
-            "bloom": {"enabled": True, "threshold": 0.6, "knee": 0.2, "intensity": 0.15, "passes": 3},
+            "bloom": {"enabled": False, "threshold": 0.6, "knee": 0.2, "intensity": 0.15, "passes": 3},
         }},
     }
 
@@ -74,7 +74,7 @@ def sun(sky=False):
     }
 
 
-def camera(distance=26.0, script=True, target=(0.0, 0.0), yaw=45, pitch=55, far=120.0):
+def camera(distance=15.0, script=True, target=(0.0, 0.0), yaw=0, pitch=90, far=120.0):
     yaw, pitch = math.radians(yaw), math.radians(pitch)
     level = math.cos(pitch) * distance
     position = (target[0] + math.sin(yaw) * level, math.sin(pitch) * distance,
@@ -135,7 +135,8 @@ def game_scene(catalogue, classic=False):
     entities = [
         environment(sky=True),
         sun(sky=True),
-        camera(far=120.0 if classic else 400.0),
+        camera(distance=28.0 if classic else 15.0, far=120.0 if classic else 400.0),
+        model("planning-grid", f"models/grid/grid-{24 if classic else 48}.glb") | {"disabled": True},
         model("ground", "models/land/ground.glb", name="Ground"),
         {"id": "city", "name": "City", "components": {"sindri.script": {
             "source": "scripts/city.decay", "script": "City", "properties": props}}},
@@ -151,27 +152,51 @@ def game_scene(catalogue, classic=False):
 
 
 def menu_scene():
-    """A quiet town and lakeshore behind the title controls."""
-    entities = [environment(), sun(), camera(distance=23.0, script=False, target=(0, 0.2)),
+    """A riverside neighbourhood built with the same tiles as the player."""
+    entities = [environment(), sun(), camera(distance=14.0, script=False, target=(1.1, 0)),
                 model("ground", "models/land/ground.glb")]
-    for x in range(-2, 10):
-        entities.append(model(f"street-{x + 2}", "models/roads/road-10.glb", (x + 0.5, 0, -1.5)))
-    for i, (x, z, asset) in enumerate((
-            (3.5, -2.5, "buildings/homes-1-3"), (4.5, -2.5, "buildings/shops-1-3"),
-            (5.5, -2.5, "buildings/homes-2-3"), (6.5, -2.5, "buildings/homes-1-4"),
-            (3.5, -0.5, "buildings/park"), (5.5, -0.5, "buildings/homes-2-4"),
-            (7.5, -0.5, "buildings/school-alt"), (-5.5, -4.5, "land/ridge-2"),
-            (-6.5, -3.5, "land/ridge-1"), (-7.5, -3.5, "land/ridge-2"),
-            (5.5, -4.5, "land/woods-1"), (6.5, -4.5, "land/woods-2"),
-            (-4.5, 4.5, "land/woods-1"), (-5.5, 5.5, "land/woods-2"),
-            (-7.5, 3.5, "land/woods-1"), (7.5, 2.5, "land/woods-2"))):
-        entities.append(model(f"scenery-{i}", f"models/{asset}.glb", (x, 0, z)))
-    pond = {(x, z) for x in range(-8, -2) for z in range(-1, 4)
-            if (x + 5.5) ** 2 / 8 + (z - 1) ** 2 / 5 < 1}
-    for x, z in sorted(pond):
-        mask = sum(bit for dx, dz, bit in ((0, -1, 1), (1, 0, 2), (0, 1, 4), (-1, 0, 8))
-                   if (x + dx, z + dz) in pond)
-        entities.append(model(f"pond-{x + 8}-{z + 1}", f"models/land/water-{mask}.glb", (x + 0.5, 0, z + 0.5)))
+    # Coordinates refer to cells, with north at the top of the plan.
+    streets = {(x, z) for x in range(-9, 7) for z in (-2, 2)}
+    streets.update((x, z) for x in (-3, 1, 5) for z in range(-6, 6))
+    river = {(x, z) for z in range(-6, 6)
+             for x in range(7 + int(z < -2) - int(z > 2), 11)}
+    neighbours = ((0, -1, 1), (1, 0, 2), (0, 1, 4), (-1, 0, 8))
+
+    def tile(x, z, asset, scale=1):
+        item = model(f"tile-{x}-{z}", f"models/{asset}.glb", (x + scale / 2, 0, z + scale / 2))
+        item["transform_3d"]["scale"] = [scale, 1, scale]
+        entities.append(item)
+
+    for cells, prefix in ((streets, "roads/road"), (river, "land/water")):
+        for x, z in sorted(cells):
+            mask = sum(bit for dx, dz, bit in neighbours if (x + dx, z + dz) in cells)
+            tile(x, z, f"{prefix}-{mask}")
+    tile(2, -1, "buildings/town-hall", 2)
+    tile(-2, -1, "buildings/park", 2)
+    for x in range(-8, 7):
+        for z in range(-5, 5):
+            if (x, z) in streets or (x, z) in river:
+                continue
+            if z in (-1, 0) and x in (-2, -1, 2, 3):
+                continue
+            variant = (x * 7 + z * 3) % 4 + 1
+            if x == 6 or abs(z) >= 4:
+                if variant == 1:
+                    continue
+                asset = f"land/woods-{variant % 2 + 1}"
+            elif z == -3 and x >= 3:
+                asset = f"buildings/works-1-{variant}"
+            elif z == -3 or (z == 1 and x < 1):
+                asset = f"buildings/shops-1-{variant}"
+            elif (x, z) in ((3, 1), (4, 3)):
+                asset = "buildings/plaza" if z == 1 else "buildings/park"
+            else:
+                asset = f"buildings/homes-1-{variant}"
+            tile(x, z, asset)
+    for i, (x, z, color) in enumerate(((0, -2, "yellow"), (3, 2, "blue"), (4, -2, "red"))):
+        car = model(f"traffic-{i}", f"models/ui/car-{color}.glb", (x + 0.4, 0.04, z + 0.63))
+        car["transform_3d"]["rotation"] = yaw_pitch(math.pi / 2, 0)
+        entities.append(car)
     return scene("Borough Menu", entities + ui.launcher())
 
 
@@ -189,7 +214,7 @@ def review_scene(catalogue):
         if kind == "large":
             zone, shape, *finish = name.split("-")
             x = ((rows[zone] * 2 + bool(finish)) - 2.5) * 2.05 if zone in rows else 7.0
-            z = -6.0 if shape == "wide" else -8.15
+            z = {"wide": -6.0, "square": -8.15, "deep": 7.55}[shape]
         elif name in services:
             index = services.index(name)
             x, z = (index % 10 - 4.5) * 1.10, -3.25 - index // 10 * 1.20

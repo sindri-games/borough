@@ -137,7 +137,7 @@ def check(sindri, size):
     planning_controls = ("planning-close", "planning-rules-open",
                          "planning-inbox", "planning-districts", "planning-decisions", "planning-empty")
     rules_controls = ("planning-priority", "planning-policy", "planning-works")
-    nav = ("browse-build", "menu-plan", "menu-map")
+    nav = ("browse-build", "quick-homes", "quick-shops", "quick-works", "quick-parks", "menu-plan", "menu-map")
     dock = boxes(sindri, size, "wait:0.2 expect:tool=0", "dock", *nav)
     for button in nav:
         assert contains(dock["dock"], dock[button]), f"{size}: {button} spills out of the dock"

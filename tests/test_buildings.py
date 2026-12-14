@@ -38,7 +38,7 @@ class Generated(unittest.TestCase):
 
     def test_multi_tile_models_fit_their_footprints(self):
         for zone in buildings.ZONES:
-            for shape, width, depth in (("wide", 2, 1), ("square", 2, 2)):
+            for shape, width, depth in (("wide", 2, 1), ("deep", 1, 2), ("square", 2, 2)):
                 for finish in ("", "-alt"):
                     name = f"{zone}-{shape}{finish}"
                     entry = self.entries[name]

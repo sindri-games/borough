@@ -3,6 +3,11 @@
 A small city builder for phones and desktops, made with the
 [Sindri](https://github.com/vardirhq/sindri-engine) engine.
 
+The illustrated map faces north. Pick Roads, Homes, Shops, Works or Parks
+from the bottom bar, drag a plan, then press Build to confirm the cost.
+Use two fingers to pan and pinch to zoom, or use WASD and Q/E. Choose
+Council in Settings to let planners propose projects.
+
 Lay roads, zone land for homes, shops and works, and watch the borough grow
 where it is wanted. Bring power and water, open clinics, schools, police and
 fire stations, plant parks and trees: a happier borough draws more neighbours
@@ -24,7 +29,8 @@ cargo build -p sindri-cli -p decay-lsp
 tests/play.sh ../sindri-engine/target/debug/sindri
 ```
 
-The buildings are generated, not modelled:
+The generator packages illustrations from `assets/textures/atlas` with the
+road, water and street models. To rebuild the catalogue and scenes, run
 
 ```bash
 python3 tools/buildings.py   # every model and prefab, from the palette

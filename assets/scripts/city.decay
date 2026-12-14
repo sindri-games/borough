@@ -349,7 +349,7 @@ state Game {
     var planning_x: number = 0.0;
     var planning_z: number = 0.0;
     var planning_span: number = 1.0;
-    var planning_diagonal: number = 1.0;
+    var planning_depth: number = 1.0;
     var world_region: number = 0.0;
     var world_size: number = 24.0;
     var world_seed: number = 0.0;
@@ -586,20 +586,27 @@ script City {
     @export let classic: bool = false;
     @export let ridge_1: Prefab;
     @export let ridge_2: Prefab;
+    @export let plan_home: Prefab;
     @export let map_covered: Prefab;
     @export let area_frame: Prefab;
     @export let map_new: Prefab;
     @export let hospital_square: Prefab;
     @export let town_hall: Prefab;
     @export let homes_wide: Prefab;
+    @export let homes_deep: Prefab;
+    @export let homes_deep_alt: Prefab;
     @export let homes_wide_alt: Prefab;
     @export let homes_square: Prefab;
     @export let homes_square_alt: Prefab;
     @export let shops_wide: Prefab;
+    @export let shops_deep: Prefab;
+    @export let shops_deep_alt: Prefab;
     @export let shops_wide_alt: Prefab;
     @export let shops_square: Prefab;
     @export let shops_square_alt: Prefab;
     @export let works_wide: Prefab;
+    @export let works_deep: Prefab;
+    @export let works_deep_alt: Prefab;
     @export let works_wide_alt: Prefab;
     @export let works_square: Prefab;
     @export let works_square_alt: Prefab;
@@ -1110,6 +1117,12 @@ script City {
                 tool_numbers.push(t);
             }
         }
+        let shortcuts = ["quick-homes", "quick-shops", "quick-works", "quick-parks"];
+        let actions = [TOOL_HOMES, TOOL_SHOPS, TOOL_WORKS, TOOL_PARK];
+        for i in 0..shortcuts.length {
+            tool_numbers.push(actions[i]);
+            tool_buttons.push(World.find(shortcuts[i]));
+        }
         for name in ["menu-zones", "menu-utilities", "menu-services", "menu-leisure"] {
             menu_buttons.push(World.find(name));
         }
@@ -1220,7 +1233,7 @@ script City {
         } else {
             sync_season();
             if !this.classic {
-                read_planning(1.0);
+                read_planning(0.0);
                 save_planning();
                 if Game.world_seed <= 0.0 && !save_locked {
                     Game.world_seed = Random.int(1.0, 99999.0);
@@ -1936,6 +1949,7 @@ script City {
                 let access = planned_road_distance(c);
                 if access == 1.0 {
                     zone_preview_styles[c] = 1.0;
+                    if zone == HOMES { zone_preview_styles[c] = 7.0; }
                     Game.plan_direct += 1.0;
                     white = false;
                 } else if access == 2.0 {
@@ -2538,13 +2552,16 @@ script City {
     fn large_prefab(k: number, shape: number, alternate: bool) -> Prefab {
         if k == HOMES {
             if shape == 3.0 { if alternate { return this.homes_square_alt; } return this.homes_square; }
+            if shape == 2.0 { if alternate { return this.homes_deep_alt; } return this.homes_deep; }
             if alternate { return this.homes_wide_alt; } return this.homes_wide;
         }
         if k == SHOPS {
             if shape == 3.0 { if alternate { return this.shops_square_alt; } return this.shops_square; }
+            if shape == 2.0 { if alternate { return this.shops_deep_alt; } return this.shops_deep; }
             if alternate { return this.shops_wide_alt; } return this.shops_wide;
         }
         if shape == 3.0 { if alternate { return this.works_square_alt; } return this.works_square; }
+        if shape == 2.0 { if alternate { return this.works_deep_alt; } return this.works_deep; }
         if alternate { return this.works_wide_alt; } return this.works_wide;
     }
 
@@ -2591,33 +2608,8 @@ script City {
         if k == WATER && !this.classic { made.transform.position.y = 0.045; }
         if footprint[c] == 1.0 || footprint[c] == 3.0 { made.transform.position.x += 0.5; }
         if footprint[c] == 2.0 || footprint[c] == 3.0 { made.transform.position.z += 0.5; }
-        if k != ROAD && k != WATER {
-            var yaw = facing(c);
-            if k == RIDGE { yaw = building_style(c) * 1.5707963; }
-            if footprint[c] > 0.0 { yaw = large_facing(c); }
-            made.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
-        }
+        // Printed lots face the reader. Deep lots have a separate prefab.
         models[c] = made;
-    }
-
-    fn large_facing(c: number) -> number {
-        var north = false;
-        var east = false;
-        var south = false;
-        var west = false;
-        for cell in property_cells(c) {
-            let mask = road_mask(cell);
-            if mask % 2.0 == 1.0 { north = true; }
-            if floor(mask / 2.0) % 2.0 == 1.0 { east = true; }
-            if floor(mask / 4.0) % 2.0 == 1.0 { south = true; }
-            if floor(mask / 8.0) % 2.0 == 1.0 { west = true; }
-        }
-        if footprint[c] != 2.0 && north { return 0.0; }
-        if footprint[c] != 1.0 && east { return -1.5707963; }
-        if footprint[c] != 2.0 && south { return 3.1415927; }
-        if footprint[c] != 1.0 && west { return 1.5707963; }
-        if footprint[c] == 2.0 { return 1.5707963; }
-        return 0.0;
     }
 
     // Which neighbours are road, as N=1 E=2 S=4 W=8.
@@ -2646,16 +2638,6 @@ script City {
         if z < size - 2.0 && is_zone(kind[c + size]) && kind[c + size * 2.0] == ROAD { mask += 4.0; }
         if x > 1.0 && is_zone(kind[c - 1.0]) && kind[c - 2.0] == ROAD { mask += 8.0; }
         return mask;
-    }
-
-    // The turn about the vertical that faces a building's front (-Z) at its road.
-    fn facing(c: number) -> number {
-        let mask = access_mask(c);
-        if mask % 2.0 == 1.0 { return 0.0; }
-        if floor(mask / 2.0) % 2.0 == 1.0 { return -1.5707963; }
-        if floor(mask / 4.0) % 2.0 == 1.0 { return 3.1415927; }
-        if floor(mask / 8.0) % 2.0 == 1.0 { return 1.5707963; }
-        return 0.0;
     }
 
     fn cell_of(x: number, z: number) -> number {
@@ -3828,7 +3810,8 @@ script City {
                 if map_cells.contains(c) { World.despawn(map_cells[c]); map_cells.remove(c); }
                 if style > 0.0 {
                     var marker: Entity = null;
-                    if style == 1.0 { marker = World.spawn(this.map_covered); }
+                    if style == 7.0 { marker = World.spawn(this.plan_home); }
+                    else if style == 1.0 { marker = World.spawn(this.map_covered); }
                     else if style == 2.0 { marker = World.spawn(this.cursor_bad); }
                     else if style == 3.0 { marker = World.spawn(this.map_new); }
                     else if style == 5.0 { marker = World.spawn(this.mark_road); }
@@ -4232,13 +4215,22 @@ script City {
         for i in 0..smoke_puffs.length { World.set_active(smoke_puffs[i], i < needed); }
     }
 
-    // Model-local chimney tips, matching the profiles in tools/buildings.py.
+    // Stack positions in the printed plates, including flipped variants.
     fn chimney(c: number) -> Vec3 {
-        if kind[c] == POWER { return Vec3(-0.32, 1.10, -0.20); }
-        if footprint[c] > 0.0 { return Vec3(0.55, 1.085, 0.12); }
-        if level[c] == 3.0 { return Vec3(-0.30, 1.52, 0.22); }
-        if level[c] == 2.0 { return Vec3(0.31, 1.14, 0.18); }
-        return Vec3(0.18, 0.55, 0.08);
+        if kind[c] == POWER { return Vec3(-0.15, 0.08, -0.29); }
+        let style = building_style(c);
+        var x = 0.19;
+        var z = -0.29;
+        if footprint[c] > 0.0 {
+            if style >= 2.0 { x = -x; }
+            if footprint[c] == 1.0 { x += 0.48; }
+            if footprint[c] == 2.0 { z -= 0.48; }
+            if footprint[c] == 3.0 { x *= 2.0; z *= 2.0; }
+        } else {
+            if level[c] == 2.0 { x = 0.01; z = -0.39; }
+            if style % 2.0 == 0.0 { x = -x; }
+        }
+        return Vec3(x, 0.08, z);
     }
 
     fn animate_smoke(dt: number) {
@@ -4253,14 +4245,7 @@ script City {
             let c = visible_stacks[slot];
             if !models.contains(c) { continue; }
             let model = models[c];
-            let tip = chimney(c);
-            var yaw = facing(c);
-            if footprint[c] > 0.0 { yaw = large_facing(c); }
-            let origin = model.transform.position + Vec3(
-                tip.x * cos(yaw) + tip.z * sin(yaw),
-                tip.y * model.transform.scale.y,
-                tip.z * cos(yaw) - tip.x * sin(yaw)
-            );
+            let origin = model.transform.position + chimney(c);
             for i in 0..puffs_per_stack {
                 let age = (phase + (c * 0.173) % 1.0 + i / puffs_per_stack) % 1.0;
                 let puff = smoke_puffs[slot * puffs_per_stack + i];
@@ -6544,14 +6529,10 @@ script City {
         var right = anchor.x;
         var near = anchor.z;
         var far = anchor.z;
-        var low = anchor.x + anchor.z;
-        var high = low;
         for cells in [site_cells, planning_streets, planning_smoke_sites] {
             for cell in cells {
                 if cell < 0.0 || cell >= size * size { continue; }
                 let point = cell_position(cell);
-                low = min(low, point.x + point.z);
-                high = max(high, point.x + point.z);
                 left = min(left, point.x);
                 right = max(right, point.x);
                 near = min(near, point.z);
@@ -6561,9 +6542,7 @@ script City {
         Game.planning_x = (left + right) / 2.0;
         Game.planning_z = (near + far) / 2.0;
         Game.planning_span = max(1.0, max(right - left, far - near) + 1.0);
-        // Vertical extent on the ground in the camera's 45 degree view.
-        let middle = Game.planning_x + Game.planning_z;
-        Game.planning_diagonal = (max(high - middle, middle - low) + 1.0) * 1.4142;
+        Game.planning_depth = far - near + 1.0;
         Game.planning_focus = 1.0;
     }
 

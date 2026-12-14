@@ -388,8 +388,13 @@ def hud():
     # --- Dock: tools and categories -----------------------------------------------
     dock = t.add("dock", ["dock", "card"], box(), root, 1)
     browse = t.add("browse-build", ["tool", "browse-build"], with_button(box(), "Build"), dock, 2, disabled=True)
-    t.add("browse-build-icon", ["tool-icon"], image("zones"), browse, 3)
-    t.add("browse-build-label", ["tool-label"], text("Build"), browse, 3)
+    t.add("browse-build-icon", ["print-icon"], image("textures/atlas/roads.png"), browse, 3)
+    t.add("browse-build-label", ["tool-label"], text("Roads"), browse, 3)
+    for key in ("homes", "shops", "works", "parks"):
+        ident = f"quick-{key}"
+        tile = t.add(ident, ["tool", "shortcut"], with_button(box(), key.title()), dock, 2, disabled=True)
+        t.add(f"{ident}-icon", ["print-icon"], image(f"textures/atlas/{key}.png"), tile, 3)
+        t.add(f"{ident}-label", ["tool-label"], text(key.title()), tile, 3)
     for ident, label, icon, _ in DOCK:
         key = ident.split("-", 1)[1]
         if key == "map":
@@ -554,7 +559,7 @@ def launcher():
     seal = t.add("launcher-seal", ["medal", "seal", "launcher-seal"], box(), plaque, 8)
     t.add("launcher-seal-icon", ["seal-icon"], image("hall"), seal, 9)
     t.add("launcher-title", ["launcher-title"], text("Borough", BRAND_FONT), plaque, 8)
-    t.add("launcher-tagline", ["launcher-tagline"], text("Govern a calm little town"), brand, 7)
+    t.add("launcher-tagline", ["launcher-tagline"], text("Build a little town"), brand, 7)
     card = t.add("launcher-card", ["region-card", "launcher-card", "card"], box(), shade, 6)
     primary = t.add("launcher-continue", ["launcher-continue"], with_button(box(), "Continue"), card, 7)
     play = t.add("launcher-continue-badge", ["medal", "launcher-play"], box(), primary, 8)
@@ -612,7 +617,7 @@ def launcher():
     t.add("launcher-settings-close", ["insp-close"], with_button(image("close"), "Close settings"), head, 8)
     for key, heading, rows in (
         ("council", "Every town starts with", (
-            ("mode", "How the town grows", "Region default: council in the large regions"),
+            ("mode", "How the town grows", "You zone the land yourself"),
             ("hour", "The council meets at", "Projects wait for the meeting"),
             ("pause", "During a meeting", "The clock stops while you decide"))),
         ("town", "Looks", (

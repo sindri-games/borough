@@ -173,11 +173,9 @@ script Launcher {
         }
         if !active("launcher-settings") { return; }
         if pressed("launcher-pref-mode") {
-            // Region default, then the council, then Sandbox.
-            let mode = Save.number("borough.default.planning.mode", -1.0);
-            var next = -1.0;
-            if mode < 0.0 { next = 1.0; }
-            else if mode == 1.0 { next = 0.0; }
+            let mode = Save.number("borough.default.planning.mode", 0.0);
+            var next = 1.0;
+            if mode == 1.0 { next = 0.0; }
             Save.set_number("borough.default.planning.mode", next);
         } else if pressed("launcher-pref-hour") {
             let hours = [7.0, 9.0, 12.0, 17.0];
@@ -205,14 +203,11 @@ script Launcher {
 
     fn show_preferences() {
         let mode = Save.number("borough.default.planning.mode", -1.0);
-        var words = "By region";
-        var detail = "Council in the large regions, Sandbox in the original";
+        var words = "Sandbox";
+        var detail = "You zone the land yourself";
         if mode == 1.0 {
             words = "Council";
             detail = "Developers propose, the council decides";
-        } else if mode == 0.0 {
-            words = "Sandbox";
-            detail = "You zone the land yourself";
         }
         write("launcher-pref-mode-value", words);
         write("launcher-pref-mode-detail", detail);

@@ -141,9 +141,15 @@ script Hud {
     fn show_dock() {
         let browsing = Game.tool == TOOL_LOOK && Game.commission == 0.0;
         let covered = Game.report > 0.0 || Game.planned > 0.0 || Game.painting > 0.0;
+        show("planning-grid", !browsing && Game.planning_panel == 0.0 && Game.report == 0.0);
         show("dock", !covered && Game.planning_panel == 0.0);
         mark("dock", "browsing", browsing);
         show("browse-build", browsing);
+        for id in ["quick-homes", "quick-shops", "quick-works", "quick-parks"] {
+            show(id, browsing && Game.planning_mode == 0.0);
+        }
+        text("browse-build-label", "Roads");
+        if Game.planning_mode > 0.0 { text("browse-build-label", "Build"); }
         show("menu-plan", browsing);
         let waiting = browsing && Game.planning_inbox_count > 0.0;
         show("menu-plan-badge", waiting);
@@ -200,7 +206,7 @@ script Hud {
         if Game.overlay == MAP_FIRE || Game.overlay == MAP_POLICE || Game.overlay == MAP_HEALTH {
             legend = labels[Game.overlay] + " · Green ≤4 min · Blue slower · Red no route";
         }
-        if Game.overlay == MAP_POLLUTION { legend = "Wind blows east ↘ · Red shows smoke reach"; }
+        if Game.overlay == MAP_POLLUTION { legend = "Wind blows east → · Red shows smoke reach"; }
         if Game.overlay == MAP_GROWTH { legend = "Growth · Green ready · Red waiting"; }
         if Game.overlay == MAP_TRAFFIC { legend = "Live traffic · Blue busy · Red heavy"; }
         if Game.overlay == MAP_RUSH { legend = "Rush hour · Green clear · Blue busy · Red heavy"; }

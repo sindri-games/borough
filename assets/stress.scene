@@ -22,11 +22,11 @@
           ],
           "ambient_intensity": 0.55,
           "ambient_occlusion": {
-            "enabled": true,
+            "enabled": false,
             "strength": 0.5
           },
           "shadows": {
-            "enabled": true,
+            "enabled": false,
             "distance": 40.0,
             "map_size": 2048,
             "bias": 0.0015
@@ -46,13 +46,13 @@
           },
           "post_process": {
             "exposure": 0.0,
-            "contrast": 1.05,
-            "saturation": 1.08,
+            "contrast": 0.96,
+            "saturation": 0.91,
             "tone_mapping": "aces",
             "vignette": 0.12
           },
           "bloom": {
-            "enabled": true,
+            "enabled": false,
             "threshold": 0.6,
             "knee": 0.2,
             "intensity": 0.15,
@@ -99,15 +99,15 @@
       "name": "Camera",
       "transform_3d": {
         "position": [
-          13.78971,
-          27.85117,
-          13.78971
+          0.0,
+          34.0,
+          0.0
         ],
         "rotation": [
-          -0.4266001,
-          0.3394444,
-          0.1767035,
-          0.8194912
+          -0.7071068,
+          0.0,
+          0.0,
+          0.7071068
         ],
         "scale": [
           1,
