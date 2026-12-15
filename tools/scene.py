@@ -162,22 +162,28 @@ def menu_scene():
              for x in range(7 + int(z < -2) - int(z > 2), 11)}
     neighbours = ((0, -1, 1), (1, 0, 2), (0, 1, 4), (-1, 0, 8))
 
-    def tile(x, z, asset, scale=1):
-        item = model(f"tile-{x}-{z}", f"models/{asset}.glb", (x + scale / 2, 0, z + scale / 2))
-        item["transform_3d"]["scale"] = [scale, 1, scale]
+    def tile(x, z, asset, width=1, depth=1):
+        item = model(f"tile-{x}-{z}", f"models/{asset}.glb", (x + width / 2, 0, z + depth / 2))
         entities.append(item)
 
     for cells, prefix in ((streets, "roads/road"), (river, "land/water")):
         for x, z in sorted(cells):
             mask = sum(bit for dx, dz, bit in neighbours if (x + dx, z + dz) in cells)
             tile(x, z, f"{prefix}-{mask}")
-    tile(2, -1, "buildings/town-hall", 2)
-    tile(-2, -1, "buildings/park", 2)
+    occupied = set()
+    for x, z, asset, width, depth in (
+        (2, -1, "homes-square-alt", 2, 2), (4, -1, "shops-deep", 1, 2),
+        (3, -4, "works-square", 2, 2), (-1, -3, "shops-wide", 2, 1),
+        (-2, -1, "homes-deep", 1, 2), (-1, -1, "shops-square", 2, 2),
+        (2, 3, "homes-wide", 2, 1),
+    ):
+        tile(x, z, f"large/{asset}", width, depth)
+        occupied.update((x+i, z+j) for i in range(width) for j in range(depth))
     for x in range(-8, 7):
         for z in range(-5, 5):
             if (x, z) in streets or (x, z) in river:
                 continue
-            if z in (-1, 0) and x in (-2, -1, 2, 3):
+            if (x, z) in occupied:
                 continue
             variant = (x * 7 + z * 3) % 4 + 1
             if x == 6 or abs(z) >= 4:

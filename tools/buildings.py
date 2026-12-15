@@ -33,13 +33,17 @@ VARIANTS = 4
 MATERIALS = {
     "plan-mint": Material("#b4ef8d"),
     "plan-ink": Material("#21492c"),
-    "bank": Material("#9fb350"),
+    "bank": Material("#76902f"),
+    "reed": Material("#af7526"),
+    "rush": Material("#eac349"),
     "glint": Material("#fff9dc", emissive="#faefc2", strength=0.45),
     "spark": Material("#ffbd36", emissive="#ffad24", strength=1.0),
     "gull": Material("#33404a"),
     "dusk": Material("#d48632", emissive="#ef9123", strength=0.4),
     "blueprint": Material("#407272"),
     "grid": Material("#d3d192"),
+    "print-shade": Material("#37391d", emissive="#586127", strength=.75, alpha_cutoff=.5),
+    "avenue": Material("#ffffff", alpha_cutoff=0.5),
     "print-summer": Material("#ffffff", alpha_cutoff=0.5),
     "print-spring": Material("#eaffee", alpha_cutoff=0.5),
     "print-autumn": Material("#ffd6ad", alpha_cutoff=0.5),
@@ -50,8 +54,8 @@ MATERIALS = {
     "lot-homes": Material("#b9e0a5", 0.9),
     "lot-shops": Material("#a9cdf0", 0.9),
     "lot-works": Material("#f3d48f", 0.9),
-    "asphalt": Material("#62584f", 0.9),
-    "kerb": Material("#f2dcb7", 0.9),
+    "asphalt": Material("#736355", 0.9),
+    "kerb": Material("#ffe1af", 0.9),
     "paint": Material("#efe8d4", 0.7),
     "wall-cream": Material("#f2e6cc", 0.85),
     "wall-sand": Material("#e4cfa8", 0.85),
@@ -488,14 +492,40 @@ BUILDERS = {
 
 # --- Roads, lots, ground ----------------------------------------------------
 
-ROAD = 0.56       # the carriageway's width
+ROAD = 0.43       # the carriageway's width
 KERB = 0.06
 
 
 def road(mesh, mask):
     """One road tile joined towards each set bit: N=1, E=2, S=4, W=8."""
     half, inner = 0.5, ROAD / 2
-    mesh.box("kerb", (0, 0.01, 0), (1.0, 0.02, 1.0))
+    # Pave the footpaths around the street. Leave the corners of the
+    # block open to the same meadow that runs under its gardens.
+    for sx, sz, xb, zb in ((1, 1, 2, 4), (-1, 1, 8, 4), (-1, -1, 8, 1), (1, -1, 2, 1)):
+        ex, ez = bool(mask & xb), bool(mask & zb)
+        extent = .465
+        if ex and ez:
+            curve = [(.5 - .035 * math.sin(i * math.pi / 12),
+                      .5 - .035 * math.cos(i * math.pi / 12)) for i in range(7)]
+        elif ex:
+            curve = [(.5, extent)]
+        elif ez:
+            curve = [(extent, .5)]
+        else:
+            curve = [(.18 + .285 * math.cos(i * math.pi / 12),
+                      .18 + .285 * math.sin(i * math.pi / 12)) for i in range(7)]
+        edge = [(.5 if ex else extent, 0), *curve, (0, .5 if ez else extent)]
+        for a, b in zip(edge, edge[1:]):
+            mesh.polygon("kerb", [(0, .02, 0), (sx*a[0], .02, sz*a[1]),
+                                  (sx*b[0], .02, sz*b[1])], (0, 0, 0))
+    if mask in (5, 10):
+        # Small trees at the edge of the pavement leave the centre
+        # clear for entrances and benches.
+        for side in (-1, 1):
+            x, z = (.365 * side, .31 * side)
+            if mask == 10:
+                x, z = z, x
+            mesh.box("avenue", (x, .043, z), (.266, .008, .27))
     mesh.box("asphalt", (0, 0.022, 0), (ROAD, 0.02, ROAD))
     arms = {1: (0, -1), 2: (1, 0), 4: (0, 1), 8: (-1, 0)}
     for bit, (dx, dz) in arms.items():
@@ -517,19 +547,15 @@ def road(mesh, mask):
 
         if mask in (7, 11, 13, 14, 15):
             for index in range(-3, 4):
-                stripe(0.377, index * 0.069, 0.116, 0.037)
+                stripe(0.347, index * 0.053, 0.13, 0.029)
         else:
-            stripe(0.36, 0, 0.12, 0.021)
+            stripe(0.36, 0, 0.09, 0.012)
         if mask in (5, 10):
-            stripe(0.07, 0, 0.14, 0.021)
+            stripe(0.06, 0, 0.12, 0.012)
             for side in (-1, 1):
-                stripe(0.25, side * 0.251, 0.5, 0.012)
+                stripe(0.25, side * 0.196, 0.5, 0.012)
     if mask == 0:
         mesh.box("paint", (0, 0.034, 0), (0.1, 0.004, 0.1))
-    # Trees on the corners of the kerb that no arm crosses, for a street feel.
-    for sx, sz, bits in ((-1, -1, 9), (1, -1, 3), (1, 1, 6), (-1, 1, 12)):
-        if mask & bits == 0:
-            tree(mesh, sx * 0.4, sz * 0.4, 0.7)
 
 
 def lot(mesh, zone):
@@ -971,63 +997,93 @@ def woods(mesh, r):
 
 def water(mesh, mask):
     """Continuous lake surface with shallow coves along the land edges."""
-    mesh.box("water", (0, 0.004, 0), (1, 0.008, 1))
-    for i in range(4):
-        if mask & ((1 << i) | (1 << ((i + 1) % 4))):
-            continue
-        sx = 1 if i in (0, 1) else -1
-        sz = 1 if i in (1, 2) else -1
-        for material, inset, y in (("shallows", .21, .031), ("foam", .14, .032),
-                                   ("sand", .12, .033), ("bank", .052, .034)):
-            arc = []
-            for step in range(11):
-                angle = step * math.pi / 20
-                r = .44 - inset
-                arc.append((sx * (.06 + r * math.sin(angle)), y, sz * (.06 + r * math.cos(angle))))
-            tip = (sx * .5, y, sz * .5)
-            arc = [(sx * .06, y, sz * .5), *arc, (sx * .5, y, sz * .06)]
-            for left, right in zip(arc, arc[1:]):
-                mesh.polygon(material, [tip, left, right], (0, 0, 0))
+    if mask == 15:
+        mesh.box("water", (0, .0045, 0), (1, .009, 1))
+        return
+    # Build the water up to the bank. At an exposed corner both banks
+    # share a quarter circle and the real ground shows outside the curve.
+    # Side coordinates increase clockwise from the midpoint of the north edge.
+    r = rng_for(f"bank-{mask}")
     sides = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+    bands = (("bank", 0, .036), ("sand", .036, .055),
+             ("foam", .055, .069), ("shallows", .069, .115))
+
+    def wedge(a, b, shore):
+        def edge(v, d):
+            x, z, dx, dz = v
+            return (x - dx*d, .009, z - dz*d)
+        for material, outer, inner in bands if shore else ():
+            mesh.polygon(material, [edge(a, outer), edge(b, outer),
+                                     edge(b, inner), edge(a, inner)], (0, 0, 0))
+        inset = .115 if shore else 0
+        mesh.polygon("water", [(0, .009, 0), edge(a, inset), edge(b, inset)], (0, 0, 0))
+        if shore:
+            x, _, z = edge(a, .035)
+            for blade in range(4):
+                angle = r.uniform(-.65, .65)
+                length = r.uniform(.04, .118)
+                x0 = x + r.uniform(-.028, .028)
+                z0 = z + r.uniform(-.018, .018)
+                x1 = max(-.499, min(.499, x0 + math.sin(angle)*length))
+                z1 = max(-.499, z0 - math.cos(angle)*length)
+                mesh.polygon(("bank", "reed", "rush", "bank")[blade],
+                             [(max(-.5, x0-.012), .012, z0), (min(.5, x0+.012), .012, z0),
+                              (x1, .012, z1)], (0, 0, 0))
+
     for i, (dx, dz) in enumerate(sides):
-        if mask & (1 << i):
-            continue
-        r = rng_for(f"beach-{mask}-{i}")
-        # Where two banks meet, mitre their ends on the same diagonal.
-        # At an open end run right up to the next tile instead.
-        left = bool(mask & (1 << ((i - 1) % 4)))
-        right = bool(mask & (1 << ((i + 1) % 4)))
-        profile = [(-0.5, 1), (-0.26, r.uniform(0.75, 1.3)), (0, r.uniform(0.65, 1.05)),
-                   (0.26, r.uniform(0.75, 1.3)), (0.5, 1)]
+        nx, nz = sides[(i + 1) % 4]
+        first = not mask & (1 << i)
+        second = not mask & (1 << ((i + 1) % 4))
+        if first:
+            mesh.polygon("sand", [(dx*.5, .009, dz*.5), (dx*.5, 0, dz*.5),
+                                  (dx*.5+nx*.01, 0, dz*.5+nz*.01)])
+        if first and second:
+            arc = []
+            for j in range(13):
+                t = j * math.pi / 24
+                u = dx*math.cos(t) + nx*math.sin(t)
+                v = dz*math.cos(t) + nz*math.sin(t)
+                arc.append((u*.5, v*.5, u, v))
+            for a, b in zip(arc, arc[1:]):
+                wedge(a, b, True)
+        else:
+            for ax, az, bx, bz, shore in ((dx, dz, nx, nz, first), (nx, nz, dx, dz, second)):
+                edge = []
+                for j in (range(7) if shore else (0, 6)):
+                    radius = .5 - (.024 * math.sin(j*math.pi/6) if shore else 0)
+                    edge.append((ax*radius + bx*j/12, az*radius + bz*j/12, ax, az))
+                for a, b in zip(edge, edge[1:]):
+                    wedge(a, b, shore)
 
-        def point(t, depth, y):
-            if (t == -0.5 and not left) or (t == 0.5 and not right):
-                t *= 1 - 2 * depth
-            return (dx * (0.5 - depth) - dz * t, y, dz * (0.5 - depth) + dx * t)
 
-        # Sloping beach and two narrow bands above the lake. Triangulate
-        # the slope explicitly since the shoreline meanders.
-        for (u, a), (v, b) in zip(profile, profile[1:]):
-            for color, outer, inner, top, bottom in (
-                    ("sand", 0, 0.105, 0.029, 0.013),
-                    ("foam", 0.105, 0.129, 0.013, 0.012),
-                    ("shallows", 0.129, 0.212, 0.012, 0.008)):
-                p = point(u, outer * a, top)
-                q = point(v, outer * b, top)
-                h = point(v, inner * b, bottom)
-                k = point(u, inner * a, bottom)
-                mesh.polygon(color, [p, k, h])
-                mesh.polygon(color, [p, h, q])
-        for t, exposed in ((-0.5, left), (0.5, right)):
-            if exposed:
-                mesh.polygon("sand", [point(t, 0, 0.008), point(t, 0, 0.029),
-                                      point(t, 0.105, 0.013), point(t, 0.105, 0.008)], (0, 0, 0))
-        mesh.polygon("sand", [point(-0.5, 0, 0), point(-0.5, 0, 0.029),
-                              point(0.5, 0, 0.029), point(0.5, 0, 0)], (0, 0, 0))
-        t = r.uniform(-0.24, 0.14)
-        for offset, radius in ((0, 0.058), (0.078, 0.033)):
-            mesh.cylinder("ridge-face", point(t + offset, 0.088, radius * 0.51),
-                          radius, radius, top=radius * 0.64, segments=5)
+def channel(mesh, upstream, downstream):
+    """A two-cell river reach. Adjacent rows share bank position and slope."""
+    r = rng_for(f"channel-{upstream}-{downstream}")
+
+    def point(t, offset, y=.009):
+        # Quadratic B-spline through three consecutive row centres.
+        shift = .5 * (upstream * (1-t)**2 + downstream * t**2)
+        return (.5 + shift + offset, y, t - .5)
+
+    for step in range(16):
+        a, b = step / 16, (step + 1) / 16
+        def strip(material, left, right):
+            mesh.polygon(material, [point(a, left), point(b, left),
+                                    point(b, right), point(a, right)], (0, 0, 0))
+        strip("water", -.81, .81)
+        for side in (-1, 1):
+            strip("shallows", side*.81, side*.87)
+            strip("foam", side*.87, side*.885)
+            strip("sand", side*.885, side*.91)
+            strip("bank", side*.91, side*.96)
+            for i in range(5):
+                x, y, z = point(a, side*r.uniform(.875, .966), .013)
+                mesh.polygon(("reed", "rush", "bank", "reed", "rush")[i],
+                             [(x-.014, y, z), (x+.014, y, z),
+                              (x+r.uniform(-.08, .08), y, z-r.uniform(.045, .19))], (0, 0, 0))
+            if r.random() < .06:
+                mesh.cylinder("ridge-face", point(a, side*.79, .018), .045, .032, segments=6)
+
 
 
 def car(mesh, colour, offset=(0, 0, 0), rotate=False, body="compact"):
@@ -1284,6 +1340,9 @@ def catalogue():
     items.append(("town-hall", "buildings", town_hall))
     items.append(("mark-water", "ui", mark_water))
     items.append(("handle", "ui", handle))
+    for index in range(9):
+        items.append((f"channel-{index}", "land",
+                      lambda m, k=index: channel(m, k // 3 - 1, k % 3 - 1)))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))
     landscape = [(name, make) for name, _, make in items
                  if name in ("ground", "park", "tree", "woods-1", "woods-2")]
@@ -1317,12 +1376,12 @@ TEXTURES = textures.library()
 # illustration. A shallow base keeps the print clear of the terrain.
 ATLAS = ASSETS / "textures" / "atlas"
 PLATES = {
-    "tree": "land-1", "woods-1": "land-2", "woods-2": "land-3",
+    "tree": "garden-12", "woods-1": "garden-14", "woods-2": "garden-15",
     "ridge-1": "land-4", "ridge-2": "land-5", "water-tower": "land-6",
     "wind-turbine": "land-7", "playground": "land-8", "plaza": "land-9",
-    "park": "land-10", "town-hall": "land-11", "power-plant": "civic-11",
+    "park": "square-8", "town-hall": "square-5", "power-plant": "civic-11",
     "clinic": "civic-12", "school": "civic-13", "police": "civic-14",
-    "fire-station": "civic-15", "hospital-square": "civic-12",
+    "fire-station": "civic-15", "hospital-square": "square-2",
 }
 
 
@@ -1344,24 +1403,26 @@ def illustration(name, folder):
     if zone in ZONES:
         row = ZONES.index(zone)
         if folder == "large":
-            plate = f"civic-{row * 4 + (2 if row == 2 else 3)}"
+            # Each orientation has its own composition, including the back
+            # of a deep lot and both halves of a connected shop frontage.
+            shape = base.split("-")[1]
+            first = (0, 3, 6)[row] if shape == "square" else row * 2
+            plate = f"{shape}-{first + int(flip)}"
+            flip = False
         else:
             _, density, variant = name.split("-")
             density, variant = int(density), int(variant)
-            flip = variant % 2 == 0
-            width -= 0.018 * (variant - 1)
-            depth -= 0.024 * (4 - variant)
+            width -= 0.004 * (variant - 1)
+            depth -= 0.004 * (4 - variant)
             height += density * 0.006
-            column = density - 1
-            if row != 2 and density > 1 and variant > 2:
-                column += 1
-            plate = f"civic-{row * 4 + column}"
-            if density == 1:
-                plate = f"village-{(0, 8, 12)[row] + variant - 1}"
-                flip = False
-            elif density == 2 and zone == "homes":
-                plate = f"village-{4 + variant - 1}"
-                flip = False
+            if density == 1 or (density == 2 and zone == "homes"):
+                start = 4 if density == 2 else (0, 8, 12)[row]
+                atlas = "village" if zone == "works" else "garden"
+                plate = f"{atlas}-{start + variant - 1}"
+            else:
+                flip = variant % 2 == 0
+                column = density - 1 + int(row != 2 and variant > 2)
+                plate = f"civic-{row * 4 + column}"
     if plate is None:
         return None
     if folder == "large":
@@ -1372,12 +1433,24 @@ def illustration(name, folder):
     mesh.box(ink, (0, height / 2, 0), (width, height, depth))
 
     def uv(p, normal):
-        # A two-lot row repeats the artwork instead of stretching it.
-        u = p[0] / width * (2 if "-wide" in name else 1)
-        v = p[2] / depth * (2 if "-deep" in name else 1)
-        return (0 if "-wide" in name else 0.5) + (-u if flip else u), (0 if "-deep" in name else 0.5) + v
+        u = p[0] / width
+        return 0.5 + (-u if flip else u), 0.5 + p[2] / depth
 
-    return mesh, {ink: ({"baseColorTexture": (ATLAS / f"{plate}.png").read_bytes()}, uv)}
+    # Fit the whole silhouette inside the lot. A translated full-size
+    # copy would clip against the east and south edges of the tile.
+    canopy = base in ("tree", "woods-1", "woods-2")
+    left = -width * (.22 if canopy else .43)
+    top = depth * (.08 if canopy else -.40)
+    right, bottom = width / 2, depth / 2
+    mesh.polygon("print-shade", [(left, .011, top), (left, .011, bottom),
+                                 (right, .011, bottom), (right, .011, top)])
+
+    def shade_uv(p, normal):
+        u = (p[0] - left) / (right - left)
+        return (1 - u if flip else u), (p[2] - top) / (bottom - top)
+
+    picture = {"baseColorTexture": (ATLAS / f"{plate}.png").read_bytes()}
+    return mesh, {ink: (picture, uv), "print-shade": (picture, shade_uv)}
 
 
 def build(out_dir):
@@ -1391,10 +1464,16 @@ def build(out_dir):
         else:
             make(mesh)
             used = {m: t for m, t in TEXTURES.items() if m in mesh.groups and mesh.groups[m][2]}
+            if "avenue" in mesh.groups:
+                def canopy_uv(p, n):
+                    x, z = (.365, .31) if name == "road-5" else (.31, .365)
+                    sign = 1 if p[0] > 0 else -1
+                    return .5 + (p[0] - x * sign) / .266, .5 + (p[2] - z * sign) / .27
+                used["avenue"] = ({"baseColorTexture": (ATLAS / "garden-12.png").read_bytes()}, canopy_uv)
             if name.startswith("ground"):
                 used["grass"] = ({"baseColorTexture": (ATLAS / "land-0.png").read_bytes()},
                                  lambda p, n: (p[0] / 5, p[2] / 5))
-            if name.startswith("water-") and folder == "land":
+            if name.startswith(("water-", "channel-")) and folder == "land":
                 used["water"] = ({"baseColorTexture": (ATLAS / "land-15.png").read_bytes()},
                                  lambda p, n: (p[0] + 0.5, p[2] + 0.5))
         model = out_dir / "models" / folder / f"{name}.glb"

@@ -746,6 +746,15 @@ script City {
     @export let water_13: Prefab;
     @export let water_14: Prefab;
     @export let water_15: Prefab;
+    @export let channel_0: Prefab;
+    @export let channel_1: Prefab;
+    @export let channel_2: Prefab;
+    @export let channel_3: Prefab;
+    @export let channel_4: Prefab;
+    @export let channel_5: Prefab;
+    @export let channel_6: Prefab;
+    @export let channel_7: Prefab;
+    @export let channel_8: Prefab;
     @export let car_red: Prefab;
     @export let car_blue: Prefab;
     @export let car_yellow: Prefab;
@@ -2732,10 +2741,10 @@ script City {
     }
 
     fn building_style(c: number) -> number {
-        // Let a local finish recur among the existing variants. Keep
-        // terrain and service buildings on their original distribution.
-        if is_zone(kind[c]) && registry_mix(c + 1.0, 38.0) % 3.0 == 0.0 {
-            return area_style(area_id(c));
+        // Offset each street by its neighbourhood finish. Adjacent
+        // cottages vary in both directions, even on a uniform block.
+        if is_zone(kind[c]) && footprint[c] == 0.0 {
+            return (c % size + floor(c / size) * 2.0 + area_style(area_id(c))) % BUILDING_STYLES;
         }
         return registry_mix(c + 1.0, 35.0) % BUILDING_STYLES;
     }
@@ -2780,7 +2789,12 @@ script City {
         } else if k == TREES {
             made = World.spawn(woods_prefab(variant[c] >= 2.0));
         } else if k == WATER {
-            made = World.spawn(water_prefab(water_mask(c)));
+            // A narrow channel is drawn once across both wet cells.
+            if channel_start(c - 1.0) { return; }
+            if channel_start(c) {
+                let bend = 3.0 * channel_offset(c - size) + channel_offset(c + size);
+                made = World.spawn(channel_prefab(bend));
+            } else { made = World.spawn(water_prefab(water_mask(c))); }
         } else if k == RIDGE {
             let ridge = building_style(c);
             if ridge >= 2.0 { made = World.spawn(this.ridge_2); }
@@ -2794,6 +2808,15 @@ script City {
             made = World.spawn(place_prefab(k, building_style(c) >= 2.0));
         }
         made.transform.position = cell_position(c);
+        if k == TREES {
+            // Break up the grid in woodland without changing any plot.
+            let variety = registry_mix(c, 64.0);
+            let spread = 0.67 + (variety % 31.0) * 0.01;
+            made.transform.scale.x = spread;
+            made.transform.scale.z = spread;
+            made.transform.position.x += (variety % 11.0 - 5.0) * (1.0 - spread) * 0.09;
+            made.transform.position.z += (variety % 7.0 - 3.0) * (1.0 - spread) * 0.15;
+        }
         // Separate the water surface from the ground at regional zoom.
         if k == WATER && !this.classic { made.transform.position.y = 0.045; }
         if footprint[c] == 1.0 || footprint[c] == 3.0 { made.transform.position.x += 0.5; }
@@ -4414,11 +4437,15 @@ script City {
         let style = building_style(c);
         var x = 0.19;
         var z = -0.29;
-        if footprint[c] > 0.0 {
-            if style >= 2.0 { x = -x; }
-            if footprint[c] == 1.0 { x += 0.48; }
-            if footprint[c] == 2.0 { z -= 0.48; }
-            if footprint[c] == 3.0 { x *= 2.0; z *= 2.0; }
+        if footprint[c] == 1.0 {
+            if style >= 2.0 { return Vec3(-0.74, 0.08, -0.36); }
+            return Vec3(0.58, 0.08, -0.33);
+        } else if footprint[c] == 2.0 {
+            if style >= 2.0 { return Vec3(0.28, 0.08, -0.75); }
+            return Vec3(0.02, 0.08, -0.88);
+        } else if footprint[c] == 3.0 {
+            if style >= 2.0 { return Vec3(0.43, 0.08, -0.63); }
+            return Vec3(0.64, 0.08, -0.68);
         } else {
             if level[c] == 1.0 { x = 0.24; }
             else if style % 2.0 == 1.0 { x = -x; }
@@ -7386,20 +7413,37 @@ script City {
             if z % 3.0 != 1.0 { kind[cell_of(bank + 2.0, z)] = TREES; }
             if bank >= 29.0 && z % 4.0 < 2.0 { kind[cell_of(bank - 1.0, z)] = TREES; }
         }
-        // Each row starts at x=18. Keep a clear westward extension,
-        // double-fronted shops and an open stretch for the first new lots.
-        let blocks = ["**...*..**", "*..*....*.", "...HHSSTW.", "..RRRRRRR*", ".HSRSPCHR*",
-                      "RRRRRRRRR.", "...RHHRA..", "...RHHRF.*", "...RRRR...", "*...P...*."];
+        // Each row starts at x=18. The market, mill and garden house
+        // use the same footprint records as lots grown during play.
+        let blocks = ["**...*..**", "*.***..WW*", "..HHSSTWW.", ".RRRRRRRR*",
+                      ".HRHSPCR**", ".HRHHHAR.*", "RRRRRRRRR.", "..RHHRFF.*",
+                      "..RHHRP*..", "*.RRRR...*"];
         let key = ".RHSWPTCAF*";
         let uses = [EMPTY, ROAD, HOMES, SHOPS, WORKS, PARK, TOWER, TOWN_HALL, PLAZA, WIND, TREES];
         for row in 0..blocks.length {
             for col in 0..blocks[row].length {
-                let c = cell_of(18.0 + col, 18.0 + row);
+                let c = cell_of(18.0 + col, 19.0 + row);
                 let k = uses[key.find(blocks[row].slice(col, col + 1.0))];
                 kind[c] = k;
                 if is_zone(k) { level[c] = 1.0; }
             }
         }
+        let market = cell_of(22.0, 21.0);
+        let mill = cell_of(25.0, 20.0);
+        let house = cell_of(19.0, 23.0);
+        footprint[market] = 1.0;
+        footprint[house] = 2.0;
+        footprint[mill] = 3.0;
+        for anchor in [market, mill] {
+            footprint[anchor + 1.0] = 4.0;
+            level[anchor + 1.0] = 0.0;
+        }
+        for anchor in [house, mill] {
+            footprint[anchor + size] = 5.0;
+            level[anchor + size] = 0.0;
+        }
+        footprint[mill + size + 1.0] = 6.0;
+        level[mill + size + 1.0] = 0.0;
         Game.level = 1.0;
         Game.goal = 8.0;
     }
@@ -7417,6 +7461,37 @@ script City {
         for i in 0..3 {
             kind[cell_of(hall_x + i - 1.0, hall_z + 1.0)] = ROAD;
         }
+    }
+
+    // A pair must be bounded by land on both sides. Wider bodies of
+    // water retain their ordinary tile masks, including at river mouths.
+    fn channel_start(c: number) -> bool {
+        if c < 0.0 || c >= size * size || c % size < 1.0 || c % size >= size - 2.0 { return false; }
+        if kind[c] != WATER || kind[c + 1.0] != WATER || kind[c - 1.0] == WATER || kind[c + 2.0] == WATER { return false; }
+        // Keep the end caps of ponds and inlets on the ordinary shore mesh.
+        if c >= size && kind[c - size] != WATER && kind[c + 1.0 - size] != WATER { return false; }
+        if c + size < size * size && kind[c + size] != WATER && kind[c + 1.0 + size] != WATER { return false; }
+        return true;
+    }
+
+    fn channel_offset(row: number) -> number {
+        if row >= 0.0 && row < size * size {
+            if channel_start(row - 1.0) { return 0.0; }
+            if channel_start(row + 1.0) { return 2.0; }
+        }
+        return 1.0;
+    }
+
+    fn channel_prefab(index: number) -> Prefab {
+        if index == 0.0 { return this.channel_0; }
+        if index == 1.0 { return this.channel_1; }
+        if index == 2.0 { return this.channel_2; }
+        if index == 3.0 { return this.channel_3; }
+        if index == 4.0 { return this.channel_4; }
+        if index == 5.0 { return this.channel_5; }
+        if index == 6.0 { return this.channel_6; }
+        if index == 7.0 { return this.channel_7; }
+        return this.channel_8;
     }
 
     fn water_mask(c: number) -> number {

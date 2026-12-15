@@ -3,9 +3,11 @@
 A small city builder for phones and desktops, made with the
 [Sindri](https://github.com/vardirhq/sindri-engine) engine.
 
-Choose **Grow a riverside village** to start with 32 residents, working
+Choose **Grow a riverside village** to start with a working mill,
 utilities and a main street. Choose a region card to start small or revisit
 its saved town. The starter village uses the River Valley save slot.
+Its mill spans four tiles, the market runs along two street frontages, and
+a deep garden extends behind the house on the western side of the block.
 
 The illustrated map faces north. Pick Roads, Homes, Shops, Works or Parks
 from the bottom bar, drag a plan, then press Build to confirm the cost.

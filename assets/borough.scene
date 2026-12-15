@@ -359,6 +359,15 @@
             "town_hall": "prefabs/town-hall.prefab",
             "mark_water": "prefabs/mark-water.prefab",
             "handle": "prefabs/handle.prefab",
+            "channel_0": "prefabs/channel-0.prefab",
+            "channel_1": "prefabs/channel-1.prefab",
+            "channel_2": "prefabs/channel-2.prefab",
+            "channel_3": "prefabs/channel-3.prefab",
+            "channel_4": "prefabs/channel-4.prefab",
+            "channel_5": "prefabs/channel-5.prefab",
+            "channel_6": "prefabs/channel-6.prefab",
+            "channel_7": "prefabs/channel-7.prefab",
+            "channel_8": "prefabs/channel-8.prefab",
             "park_spring": "prefabs/park-spring.prefab",
             "woods_1_spring": "prefabs/woods-1-spring.prefab",
             "woods_2_spring": "prefabs/woods-2-spring.prefab",
@@ -7727,7 +7736,7 @@
       "name": "item-homes-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/atlas/village-0.png",
+          "texture": "textures/atlas/garden-0.png",
           "tint": [
             1,
             1,
@@ -7893,7 +7902,7 @@
       "name": "item-shops-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/atlas/village-8.png",
+          "texture": "textures/atlas/garden-8.png",
           "tint": [
             1,
             1,
