@@ -49,6 +49,37 @@ class Generated(unittest.TestCase):
                     self.assertLessEqual(max(-low[2], high[2]), depth / 2 - 0.04, name)
                     self.assertGreater(high[0] - low[0], 0.9, name)
 
+    def test_large_properties_have_independent_artwork(self):
+        # Check the actual embedded texture bytes. A flipped or tiled
+        # cottage must never pass as a four-cell apartment block.
+        def artwork(name):
+            data = (self.out / self.entries[name]["model"]).read_bytes()
+            length = struct.unpack_from("<I", data, 12)[0]
+            model = json.loads(data[20:20 + length])
+            view = model["bufferViews"][model["images"][0]["bufferView"]]
+            start = 28 + length + view.get("byteOffset", 0)
+            return data[start:start + view["byteLength"]]
+
+        single = {artwork(name) for name, entry in self.entries.items()
+                  if entry["kind"] == "buildings" and buildings.illustration(name, "buildings")}
+        large = [artwork(name) for name, entry in self.entries.items() if entry["kind"] == "large"]
+        self.assertEqual(len(large), 19)
+        self.assertEqual(len(set(large)), len(large))
+        self.assertTrue(single.isdisjoint(large))
+
+    def test_river_reaches_meet_across_rows(self):
+        def edge(up, down, z):
+            mesh = buildings.Mesh()
+            buildings.channel(mesh, up, down)
+            return sorted({round(x, 6) for material in ("water", "shallows", "foam", "sand")
+                           for x, _, pz in mesh.groups[material][0] if pz == z})
+
+        for up in (-1, 0, 1):
+            for step in (-1, 0, 1):
+                for down in (-1, 0, 1):
+                    self.assertEqual(edge(up, step, .5),
+                                     [round(x + step, 6) for x in edge(-step, down, -.5)])
+
     def test_street_furniture_stays_on_the_sidewalk(self):
         for name in ("street-lamp", "street-seat"):
             low, high = self.entries[name]["min"], self.entries[name]["max"]
@@ -102,7 +133,8 @@ class Generated(unittest.TestCase):
             length = struct.unpack_from("<I", data, 12)[0]
             model = json.loads(data[20:20 + length])
             self.assertEqual(model["materials"][0].get("alphaMode"), "MASK", name)
-        for pattern in ("village-*", "civic-*", "nature-*", "land-*"):
+        for pattern in ("village-*", "civic-*", "nature-*", "land-*", "garden-*",
+                        "wide-*", "deep-*", "square-*"):
             for path in buildings.ATLAS.glob(pattern + ".png"):
                 if path.stem in ("land-0", "land-15"):
                     continue  # Ground and water fill a tile.

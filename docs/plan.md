@@ -381,9 +381,9 @@ has its own stem, derived from its address and the region seed. Earlier
 news stories retain the name used when the story was written. New council
 stories, resident commutes and petition evidence use the local name.
 
-Each 8 × 8 block has a preferred architectural variant. A third of zoned
-sites favor it, while the others keep their individual styles. The profile
-shows the preferred cottage finish. Existing towns keep their buildings,
+Each 8 × 8 block has a preferred architectural variant. Single plots
+cycle through designs along a street with an offset for the block.
+Existing towns keep their buildings,
 levels and footprints but may see different facades after updating.
 
 The profile counts residents, jobs including services, and public spaces
@@ -395,18 +395,18 @@ These boundaries stay fixed as approved development districts come and go.
 
 ### Neighborhood architecture
 
-Early homes use red and ochre timber, pitched roofs, cream window frames,
-and small street-facing paths and gardens. Terraces step their rooflines and
-larger homes share garden space. The game chooses from the same deterministic
-catalogue as before, and the frontage turns to face the serving road.
-Early shops use striped awnings and timber or painted fronts. Larger shop
-lots grow covered markets, with outdoor stalls on the square lots. Parks
-have garden beds and ponds, and plazas have stone fountains and lamps.
+Cottages have clay tile roofs, hedges, paths and fenced gardens.
+Wide lots form terraces and shopping streets. Deep lots put gardens,
+courtyards and loading space behind the main frontage. Square lots have
+their own apartment blocks, markets and industrial buildings. Each
+footprint has two designs per zone, both facing down the map. The large
+hospital has its own illustration. No multi-tile building repeats or
+stretches the texture of a single lot.
 These details come with the buildings and spaces as they are built. Straight
 sidewalks automatically get spaced lanterns near occupied houses, shops and
 public spaces. Shops and public spaces can also get benches and planters.
 Furniture follows changes to the street and stays clear of junctions.
-Each zoning density has four designs. Larger footprints and several civic
+Each zoning density has four variants. Larger footprints and several civic
 buildings have alternate designs, selected by address. Residents wear
 different outfits with size based on age. Traffic includes compact cars,
 a coupe, an estate car, a pickup, and a van.

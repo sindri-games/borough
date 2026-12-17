@@ -345,7 +345,7 @@ def hud():
     t.add("settings-home-label", ["settings-value-label"], text("Title menu"), home, 4)
 
     # --- Trays: a category's buildings, over the dock -------------------------------
-    pictures = {"homes": "village-0", "shops": "village-8", "works": "village-12",
+    pictures = {"homes": "garden-0", "shops": "garden-8", "works": "village-12",
                 "power": "civic-11", "wind": "land-7", "tower": "land-6", "clinic": "civic-12",
                 "hospital": "civic-12", "school": "civic-13", "police": "civic-14", "fire": "civic-15",
                 "park": "land-10", "playground": "land-8", "plaza": "land-9", "tree": "land-1"}
