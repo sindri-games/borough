@@ -2,8 +2,11 @@ format_version = 1
 
 [project]
 name = "Borough"
-main_scene = "assets/menu.scene"
-scenes = ["assets/borough.scene", "assets/classic.scene", "assets/review.scene", "assets/stress.scene", "assets/voxel-review.scene"]
+main_scene = "assets/borough.scene"
 
 [assets]
-include = ["ui/borough.weave", "scripts/registry.decay", "scripts/terrain.decay"]
+include = [
+  "ui/borough.weave", "scripts/island.decay", "sounds/tock.wav",
+  "sounds/pluck-0.wav", "sounds/pluck-1.wav", "sounds/pluck-2.wav", "sounds/pluck-3.wav", "sounds/pluck-4.wav",
+  "sounds/pluck-5.wav", "sounds/pluck-6.wav", "sounds/pluck-7.wav", "sounds/pluck-8.wav", "sounds/pluck-9.wav",
+]

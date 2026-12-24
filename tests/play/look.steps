@@ -1,0 +1,2 @@
+# With Look, a drag turns the island and never draws.
+wait:2 click:look expect:tool=2 move:500,300 down move:760,400 up wait:1 expect:streets=0 expect:undo_left=0 shot:turned

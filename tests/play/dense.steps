@@ -1,0 +1,21 @@
+# A grid of streets over the island: the most homes a town can have.
+wait:2
+move:140,90 down move:223,90 move:306,90 move:389,90 move:472,90 move:555,90 move:638,90 move:721,90 move:804,90 move:887,90 move:970,90 move:1053,90 move:1136,90 up
+move:140,168 down move:223,168 move:306,168 move:389,168 move:472,168 move:555,168 move:638,168 move:721,168 move:804,168 move:887,168 move:970,168 move:1053,168 move:1136,168 up
+move:140,246 down move:223,246 move:306,246 move:389,246 move:472,246 move:555,246 move:638,246 move:721,246 move:804,246 move:887,246 move:970,246 move:1053,246 move:1136,246 up
+move:140,324 down move:223,324 move:306,324 move:389,324 move:472,324 move:555,324 move:638,324 move:721,324 move:804,324 move:887,324 move:970,324 move:1053,324 move:1136,324 up
+move:140,402 down move:223,402 move:306,402 move:389,402 move:472,402 move:555,402 move:638,402 move:721,402 move:804,402 move:887,402 move:970,402 move:1053,402 move:1136,402 up
+move:140,480 down move:223,480 move:306,480 move:389,480 move:472,480 move:555,480 move:638,480 move:721,480 move:804,480 move:887,480 move:970,480 move:1053,480 move:1136,480 up
+move:140,558 down move:223,558 move:306,558 move:389,558 move:472,558 move:555,558 move:638,558 move:721,558 move:804,558 move:887,558 move:970,558 move:1053,558 move:1136,558 up
+move:140,636 down move:223,636 move:306,636 move:389,636 move:472,636 move:555,636 move:638,636 move:721,636 move:804,636 move:887,636 move:970,636 move:1053,636 move:1136,636 up
+move:200,70 down move:200,140 move:200,210 move:200,280 move:200,350 move:200,420 move:200,490 move:200,560 up
+move:305,70 down move:305,140 move:305,210 move:305,280 move:305,350 move:305,420 move:305,490 move:305,560 up
+move:410,70 down move:410,140 move:410,210 move:410,280 move:410,350 move:410,420 move:410,490 move:410,560 up
+move:515,70 down move:515,140 move:515,210 move:515,280 move:515,350 move:515,420 move:515,490 move:515,560 up
+move:620,70 down move:620,140 move:620,210 move:620,280 move:620,350 move:620,420 move:620,490 move:620,560 up
+move:725,70 down move:725,140 move:725,210 move:725,280 move:725,350 move:725,420 move:725,490 move:725,560 up
+move:830,70 down move:830,140 move:830,210 move:830,280 move:830,350 move:830,420 move:830,490 move:830,560 up
+move:935,70 down move:935,140 move:935,210 move:935,280 move:935,350 move:935,420 move:935,490 move:935,560 up
+move:1040,70 down move:1040,140 move:1040,210 move:1040,280 move:1040,350 move:1040,420 move:1040,490 move:1040,560 up
+wait:5 expect:homes>180 expect:waiting=0 shot:town
+key:L wait:5 expect:ready=1 expect:homes>180 shot:again

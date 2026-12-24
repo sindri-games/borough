@@ -1,0 +1,3 @@
+# Key L opens the scene again from the save, as closing and opening does.
+wait:2 move:500,300 down move:560,330 move:640,360 move:760,400 move:800,480 up wait:2 expect:streets>10 shot:before key:N wait:0.2 expect:dusk_goal=1
+key:L wait:3 expect:ready=1 expect:streets>10 expect:homes>10 expect:undo_left=0 expect:dusk_goal=1 shot:after

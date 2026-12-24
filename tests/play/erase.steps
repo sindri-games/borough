@@ -1,0 +1,6 @@
+# The eraser cuts a street and Undo mends it.
+wait:2 move:500,300 down move:560,330 move:640,360 move:760,400 move:800,480 up wait:2
+click:erase expect:tool=1
+move:600,280 down move:700,440 up wait:2 expect:undo_left=2 shot:cut
+click:undo wait:2 expect:undo_left=1 shot:mended
+click:undo wait:2 expect:streets=0 expect:homes=0
