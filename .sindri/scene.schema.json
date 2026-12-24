@@ -4,6 +4,13 @@
       "additionalProperties": false,
       "description": "Components keyed by type name. A second of a kind is a named part: the type, `#`, and the part's name, such as `sindri.light2d#halo`.",
       "patternProperties": {
+        "^sindri\\.animation\\.model#[A-Za-z0-9_-]+$": {
+          "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "^sindri\\.animation\\.sprite#[A-Za-z0-9_-]+$": {
           "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
           "type": [
@@ -291,6 +298,13 @@
             "null"
           ]
         },
+        "^sindri\\.room_reflection#[A-Za-z0-9_-]+$": {
+          "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "^sindri\\.scatter#[A-Za-z0-9_-]+$": {
           "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
           "type": [
@@ -327,6 +341,13 @@
           ]
         },
         "^sindri\\.sight2d#[A-Za-z0-9_-]+$": {
+          "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "^sindri\\.sky#[A-Za-z0-9_-]+$": {
           "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
           "type": [
             "object",
@@ -496,6 +517,13 @@
         }
       },
       "properties": {
+        "sindri.animation.model": {
+          "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "sindri.animation.sprite": {
           "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
           "type": [
@@ -783,6 +811,13 @@
             "null"
           ]
         },
+        "sindri.room_reflection": {
+          "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "sindri.scatter": {
           "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
           "type": [
@@ -819,6 +854,13 @@
           ]
         },
         "sindri.sight2d": {
+          "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "sindri.sky": {
           "description": "A merge patch over the prefab's payload: a field replaces, null removes.",
           "type": [
             "object",
@@ -993,6 +1035,9 @@
       "additionalProperties": false,
       "description": "Components keyed by type name. A second of a kind is a named part: the type, `#`, and the part's name, such as `sindri.light2d#halo`.",
       "patternProperties": {
+        "^sindri\\.animation\\.model#[A-Za-z0-9_-]+$": {
+          "$ref": "#/$defs/sindri.animation.model"
+        },
         "^sindri\\.animation\\.sprite#[A-Za-z0-9_-]+$": {
           "$ref": "#/$defs/sindri.animation.sprite"
         },
@@ -1116,6 +1161,9 @@
         "^sindri\\.physics3d\\.world#[A-Za-z0-9_-]+$": {
           "$ref": "#/$defs/sindri.physics3d.world"
         },
+        "^sindri\\.room_reflection#[A-Za-z0-9_-]+$": {
+          "$ref": "#/$defs/sindri.room_reflection"
+        },
         "^sindri\\.scatter#[A-Za-z0-9_-]+$": {
           "$ref": "#/$defs/sindri.scatter"
         },
@@ -1133,6 +1181,9 @@
         },
         "^sindri\\.sight2d#[A-Za-z0-9_-]+$": {
           "$ref": "#/$defs/sindri.sight2d"
+        },
+        "^sindri\\.sky#[A-Za-z0-9_-]+$": {
+          "$ref": "#/$defs/sindri.sky"
         },
         "^sindri\\.sprite#[A-Za-z0-9_-]+$": {
           "$ref": "#/$defs/sindri.sprite"
@@ -1205,6 +1256,9 @@
         }
       },
       "properties": {
+        "sindri.animation.model": {
+          "$ref": "#/$defs/sindri.animation.model"
+        },
         "sindri.animation.sprite": {
           "$ref": "#/$defs/sindri.animation.sprite"
         },
@@ -1328,6 +1382,9 @@
         "sindri.physics3d.world": {
           "$ref": "#/$defs/sindri.physics3d.world"
         },
+        "sindri.room_reflection": {
+          "$ref": "#/$defs/sindri.room_reflection"
+        },
         "sindri.scatter": {
           "$ref": "#/$defs/sindri.scatter"
         },
@@ -1345,6 +1402,9 @@
         },
         "sindri.sight2d": {
           "$ref": "#/$defs/sindri.sight2d"
+        },
+        "sindri.sky": {
+          "$ref": "#/$defs/sindri.sky"
         },
         "sindri.sprite": {
           "$ref": "#/$defs/sindri.sprite"
@@ -1513,6 +1573,30 @@
       "required": [
         "source"
       ],
+      "type": "object"
+    },
+    "sindri.animation.model": {
+      "additionalProperties": false,
+      "properties": {
+        "fade": {
+          "default": 0.2,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "once": {
+          "default": [],
+          "type": "array"
+        },
+        "playing": {},
+        "speed": {
+          "default": 1.0,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "title": "Model Animation",
       "type": "object"
     },
     "sindri.animation.sprite": {
@@ -1953,11 +2037,24 @@
         "ambient_occlusion": {
           "default": {
             "enabled": true,
+            "radius": 0.5,
+            "screen_space": false,
             "strength": 0.65
           },
           "properties": {
             "enabled": {
               "default": true,
+              "type": "boolean"
+            },
+            "radius": {
+              "default": 0.5,
+              "description": "A bounded number.",
+              "maximum": 10.0,
+              "minimum": 0.01,
+              "type": "number"
+            },
+            "screen_space": {
+              "default": false,
               "type": "boolean"
             },
             "strength": {
@@ -2203,13 +2300,19 @@
         },
         "post_process": {
           "default": {
+            "antialias": false,
             "contrast": 1.0,
             "exposure": 0.0,
+            "hdr": false,
             "saturation": 1.0,
             "tone_mapping": "none",
             "vignette": 0.0
           },
           "properties": {
+            "antialias": {
+              "default": false,
+              "type": "boolean"
+            },
             "contrast": {
               "default": 1.0,
               "description": "A bounded number.",
@@ -2224,6 +2327,10 @@
               "minimum": -8.0,
               "type": "number"
             },
+            "hdr": {
+              "default": false,
+              "type": "boolean"
+            },
             "saturation": {
               "default": 1.0,
               "description": "A bounded number.",
@@ -2237,7 +2344,8 @@
               "enum": [
                 "none",
                 "reinhard",
-                "aces"
+                "aces",
+                "agx"
               ],
               "type": "string"
             },
@@ -2256,7 +2364,8 @@
             "bias": 0.002,
             "distance": 48.0,
             "enabled": true,
-            "map_size": 1024
+            "map_size": 1024,
+            "softness": 0.0
           },
           "properties": {
             "bias": {
@@ -2286,6 +2395,13 @@
                 2048
               ],
               "type": "integer"
+            },
+            "softness": {
+              "default": 0.0,
+              "description": "A bounded number.",
+              "maximum": 8.0,
+              "minimum": 0.0,
+              "type": "number"
             }
           },
           "type": "object"
@@ -2746,6 +2862,12 @@
         },
         "primitive": {
           "default": "cube",
+          "description": "One of the listed spellings.",
+          "enum": [
+            "cube",
+            "sphere",
+            "surface"
+          ],
           "type": "string"
         },
         "surface": {},
@@ -4555,6 +4677,42 @@
       "title": "Physics 3D World",
       "type": "object"
     },
+    "sindri.room_reflection": {
+      "additionalProperties": false,
+      "properties": {
+        "fade": {
+          "default": 0.20000000298023224,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "intensity": {
+          "default": 1.0,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "size": {
+          "default": [
+            4.0,
+            3.0,
+            4.0
+          ],
+          "items": {
+            "default": 4.0,
+            "type": "number"
+          },
+          "type": "array"
+        },
+        "texture": {
+          "default": "procedural:checkerboard",
+          "description": "Names a texture asset, by its path in the project.",
+          "type": "string"
+        }
+      },
+      "title": "Room Reflection",
+      "type": "object"
+    },
     "sindri.scatter": {
       "additionalProperties": false,
       "properties": {
@@ -5065,6 +5223,28 @@
         }
       },
       "title": "Sight 2D",
+      "type": "object"
+    },
+    "sindri.sky": {
+      "additionalProperties": false,
+      "properties": {
+        "intensity": {
+          "default": 1.0,
+          "description": "A bounded number.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "texture": {
+          "default": "procedural:checkerboard",
+          "description": "Names a texture asset, by its path in the project.",
+          "type": "string"
+        },
+        "visible": {
+          "default": true,
+          "type": "boolean"
+        }
+      },
+      "title": "Sky",
       "type": "object"
     },
     "sindri.sprite": {
@@ -5678,6 +5858,19 @@
           ],
           "type": "string"
         },
+        "auto_margin": {
+          "default": [
+            false,
+            false,
+            false,
+            false
+          ],
+          "items": {
+            "default": false,
+            "type": "boolean"
+          },
+          "type": "array"
+        },
         "basis": {
           "default": -1.0,
           "type": "number"
@@ -5694,6 +5887,10 @@
             "type": "number"
           },
           "type": "array"
+        },
+        "content_box": {
+          "default": false,
+          "type": "boolean"
         },
         "fit_content": {
           "default": [
@@ -5731,6 +5928,16 @@
         "grow": {
           "default": 0.0,
           "type": "number"
+        },
+        "inset": {
+          "default": [
+            null,
+            null,
+            null,
+            null
+          ],
+          "items": {},
+          "type": "array"
         },
         "margin": {
           "default": [
@@ -5798,6 +6005,30 @@
         "shrink": {
           "default": 1.0,
           "type": "number"
+        },
+        "translate": {
+          "default": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "items": {
+            "default": [
+              0.0,
+              0.0
+            ],
+            "items": {
+              "default": 0.0,
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "type": "array"
         }
       },
       "title": "UI Box",
@@ -6185,6 +6416,10 @@
         "gradient": {
           "default": {
             "angle": 0.0,
+            "at": [
+              0.5,
+              0.5
+            ],
             "kind": "none",
             "stops": []
           },
@@ -6192,6 +6427,17 @@
             "angle": {
               "default": 0.0,
               "type": "number"
+            },
+            "at": {
+              "default": [
+                0.5,
+                0.5
+              ],
+              "items": {
+                "default": 0.5,
+                "type": "number"
+              },
+              "type": "array"
             },
             "kind": {
               "default": "none",
