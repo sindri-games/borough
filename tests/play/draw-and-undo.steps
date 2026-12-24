@@ -1,0 +1,5 @@
+# A drag lays a street, homes grow along it, and Undo takes both back.
+wait:2 expect:ready=1 expect:streets=0 shot:empty
+move:500,300 down move:560,330 move:640,360 move:760,400 move:800,480 up
+wait:2 expect:streets>10 expect:homes>10 expect:undo_left=1 expect:waiting=0 shot:town
+click:undo wait:2 expect:streets=0 expect:homes=0 expect:undo_left=0 shot:undone

@@ -1,0 +1,44 @@
+# Streets over the whole island, flicked rather than drawn: the most the scripts
+# ever have to plan. Any frame over the instruction budget fails the run.
+wait:2 move:120,60 down move:200,60 move:280,60 move:360,60 move:440,60 move:520,60 move:600,60 move:680,60 move:760,60 move:840,60 move:920,60 move:1000,60 move:1080,60 move:1160,60
+up move:120,75 down move:200,75 move:280,75 move:360,75 move:440,75 move:520,75 move:600,75 move:680,75 move:760,75 move:840,75 move:920,75 move:1000,75 move:1080,75 move:1160,75
+up move:120,90 down move:200,90 move:280,90 move:360,90 move:440,90 move:520,90 move:600,90 move:680,90 move:760,90 move:840,90 move:920,90 move:1000,90 move:1080,90 move:1160,90
+up move:120,105 down move:200,105 move:280,105 move:360,105 move:440,105 move:520,105 move:600,105 move:680,105 move:760,105 move:840,105 move:920,105 move:1000,105 move:1080,105 move:1160,105
+up move:120,120 down move:200,120 move:280,120 move:360,120 move:440,120 move:520,120 move:600,120 move:680,120 move:760,120 move:840,120 move:920,120 move:1000,120 move:1080,120 move:1160,120
+up move:120,135 down move:200,135 move:280,135 move:360,135 move:440,135 move:520,135 move:600,135 move:680,135 move:760,135 move:840,135 move:920,135 move:1000,135 move:1080,135 move:1160,135
+up move:120,150 down move:200,150 move:280,150 move:360,150 move:440,150 move:520,150 move:600,150 move:680,150 move:760,150 move:840,150 move:920,150 move:1000,150 move:1080,150 move:1160,150
+up move:120,165 down move:200,165 move:280,165 move:360,165 move:440,165 move:520,165 move:600,165 move:680,165 move:760,165 move:840,165 move:920,165 move:1000,165 move:1080,165 move:1160,165
+up move:120,180 down move:200,180 move:280,180 move:360,180 move:440,180 move:520,180 move:600,180 move:680,180 move:760,180 move:840,180 move:920,180 move:1000,180 move:1080,180 move:1160,180
+up move:120,195 down move:200,195 move:280,195 move:360,195 move:440,195 move:520,195 move:600,195 move:680,195 move:760,195 move:840,195 move:920,195 move:1000,195 move:1080,195 move:1160,195
+up move:120,210 down move:200,210 move:280,210 move:360,210 move:440,210 move:520,210 move:600,210 move:680,210 move:760,210 move:840,210 move:920,210 move:1000,210 move:1080,210 move:1160,210
+up move:120,225 down move:200,225 move:280,225 move:360,225 move:440,225 move:520,225 move:600,225 move:680,225 move:760,225 move:840,225 move:920,225 move:1000,225 move:1080,225 move:1160,225
+up move:120,240 down move:200,240 move:280,240 move:360,240 move:440,240 move:520,240 move:600,240 move:680,240 move:760,240 move:840,240 move:920,240 move:1000,240 move:1080,240 move:1160,240
+up move:120,255 down move:200,255 move:280,255 move:360,255 move:440,255 move:520,255 move:600,255 move:680,255 move:760,255 move:840,255 move:920,255 move:1000,255 move:1080,255 move:1160,255
+up move:120,270 down move:200,270 move:280,270 move:360,270 move:440,270 move:520,270 move:600,270 move:680,270 move:760,270 move:840,270 move:920,270 move:1000,270 move:1080,270 move:1160,270
+up move:120,285 down move:200,285 move:280,285 move:360,285 move:440,285 move:520,285 move:600,285 move:680,285 move:760,285 move:840,285 move:920,285 move:1000,285 move:1080,285 move:1160,285
+up move:120,300 down move:200,300 move:280,300 move:360,300 move:440,300 move:520,300 move:600,300 move:680,300 move:760,300 move:840,300 move:920,300 move:1000,300 move:1080,300 move:1160,300
+up move:120,315 down move:200,315 move:280,315 move:360,315 move:440,315 move:520,315 move:600,315 move:680,315 move:760,315 move:840,315 move:920,315 move:1000,315 move:1080,315 move:1160,315
+up move:120,330 down move:200,330 move:280,330 move:360,330 move:440,330 move:520,330 move:600,330 move:680,330 move:760,330 move:840,330 move:920,330 move:1000,330 move:1080,330 move:1160,330
+up move:120,345 down move:200,345 move:280,345 move:360,345 move:440,345 move:520,345 move:600,345 move:680,345 move:760,345 move:840,345 move:920,345 move:1000,345 move:1080,345 move:1160,345
+up move:120,360 down move:200,360 move:280,360 move:360,360 move:440,360 move:520,360 move:600,360 move:680,360 move:760,360 move:840,360 move:920,360 move:1000,360 move:1080,360 move:1160,360
+up move:120,375 down move:200,375 move:280,375 move:360,375 move:440,375 move:520,375 move:600,375 move:680,375 move:760,375 move:840,375 move:920,375 move:1000,375 move:1080,375 move:1160,375
+up move:120,390 down move:200,390 move:280,390 move:360,390 move:440,390 move:520,390 move:600,390 move:680,390 move:760,390 move:840,390 move:920,390 move:1000,390 move:1080,390 move:1160,390
+up move:120,405 down move:200,405 move:280,405 move:360,405 move:440,405 move:520,405 move:600,405 move:680,405 move:760,405 move:840,405 move:920,405 move:1000,405 move:1080,405 move:1160,405
+up move:120,420 down move:200,420 move:280,420 move:360,420 move:440,420 move:520,420 move:600,420 move:680,420 move:760,420 move:840,420 move:920,420 move:1000,420 move:1080,420 move:1160,420
+up move:120,435 down move:200,435 move:280,435 move:360,435 move:440,435 move:520,435 move:600,435 move:680,435 move:760,435 move:840,435 move:920,435 move:1000,435 move:1080,435 move:1160,435
+up move:120,450 down move:200,450 move:280,450 move:360,450 move:440,450 move:520,450 move:600,450 move:680,450 move:760,450 move:840,450 move:920,450 move:1000,450 move:1080,450 move:1160,450
+up move:120,465 down move:200,465 move:280,465 move:360,465 move:440,465 move:520,465 move:600,465 move:680,465 move:760,465 move:840,465 move:920,465 move:1000,465 move:1080,465 move:1160,465
+up move:120,480 down move:200,480 move:280,480 move:360,480 move:440,480 move:520,480 move:600,480 move:680,480 move:760,480 move:840,480 move:920,480 move:1000,480 move:1080,480 move:1160,480
+up move:120,495 down move:200,495 move:280,495 move:360,495 move:440,495 move:520,495 move:600,495 move:680,495 move:760,495 move:840,495 move:920,495 move:1000,495 move:1080,495 move:1160,495
+up move:120,510 down move:200,510 move:280,510 move:360,510 move:440,510 move:520,510 move:600,510 move:680,510 move:760,510 move:840,510 move:920,510 move:1000,510 move:1080,510 move:1160,510
+up move:120,525 down move:200,525 move:280,525 move:360,525 move:440,525 move:520,525 move:600,525 move:680,525 move:760,525 move:840,525 move:920,525 move:1000,525 move:1080,525 move:1160,525
+up move:120,540 down move:200,540 move:280,540 move:360,540 move:440,540 move:520,540 move:600,540 move:680,540 move:760,540 move:840,540 move:920,540 move:1000,540 move:1080,540 move:1160,540
+up move:120,555 down move:200,555 move:280,555 move:360,555 move:440,555 move:520,555 move:600,555 move:680,555 move:760,555 move:840,555 move:920,555 move:1000,555 move:1080,555 move:1160,555
+up move:120,570 down move:200,570 move:280,570 move:360,570 move:440,570 move:520,570 move:600,570 move:680,570 move:760,570 move:840,570 move:920,570 move:1000,570 move:1080,570 move:1160,570
+up move:120,585 down move:200,585 move:280,585 move:360,585 move:440,585 move:520,585 move:600,585 move:680,585 move:760,585 move:840,585 move:920,585 move:1000,585 move:1080,585 move:1160,585
+up move:120,600 down move:200,600 move:280,600 move:360,600 move:440,600 move:520,600 move:600,600 move:680,600 move:760,600 move:840,600 move:920,600 move:1000,600 move:1080,600 move:1160,600
+up move:120,615 down move:200,615 move:280,615 move:360,615 move:440,615 move:520,615 move:600,615 move:680,615 move:760,615 move:840,615 move:920,615 move:1000,615 move:1080,615 move:1160,615
+up move:120,630 down move:200,630 move:280,630 move:360,630 move:440,630 move:520,630 move:600,630 move:680,630 move:760,630 move:840,630 move:920,630 move:1000,630 move:1080,630 move:1160,630
+up move:120,645 down move:200,645 move:280,645 move:360,645 move:440,645 move:520,645 move:600,645 move:680,645 move:760,645 move:840,645 move:920,645 move:1000,645 move:1080,645 move:1160,645
+up wait:4 expect:streets>500 expect:waiting=0 shot:full
+click:undo wait:2 key:L wait:5 expect:ready=1 expect:streets>500 shot:again

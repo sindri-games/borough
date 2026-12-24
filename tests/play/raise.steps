@@ -1,0 +1,4 @@
+# A tap on a home adds a floor, up to nine, and Undo takes it off.
+wait:2 move:500,300 down move:560,330 move:640,360 move:760,400 move:800,480 up wait:2 expect:tallest=3 expect:streets=19
+move:735,325 down up wait:1.5 expect:undo_left=2 expect:streets=19 expect:tallest>3 shot:raised
+click:undo wait:1.5 expect:undo_left=1 expect:tallest=3

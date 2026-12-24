@@ -1,4 +1,0 @@
-wait:0.1 shot:welcome click:launcher-continue wait:2
-expect:world_region=1 expect:buildings>5 expect:multi_buildings>=3 expect:roadless=0 expect:unpowered=0 shot:riverside
-set:second_of_day=79200 wait:0.6 expect:lit_homes>0 shot:night
-key:L wait:2 expect:restored=1 expect:buildings>5 expect:multi_buildings>=3 expect:roadless=0 expect:unpowered=0

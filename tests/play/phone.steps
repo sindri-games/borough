@@ -1,0 +1,4 @@
+# size: 390x844
+# The whole island fits a phone, and a finger's drag lays a street on it.
+wait:2 shot:empty move:120,380 down move:200,430 move:260,480 move:300,520 up wait:3 expect:streets>10 expect:homes>10 shot:town
+click:night wait:3.5 expect:dusk=1 shot:night

@@ -1,6 +1,0 @@
-wait:0.15 key:P click:zoom-in expect:camera_distance=21 click:zoom-out expect:camera_distance=28
-click:town-center expect:camera_distance=15 key:Z wait:0.1
-click:browse-build move:662,382 down move:796,472 up wait:0.1
-expect:planned=6 expect:road_bend=1 expect:plan_cost=60 shot:bend
-click:plan-turn expect:road_bend=2 expect:planned=6 shot:turned
-click:plan-build expect:roads=9 click:undo expect:roads=3

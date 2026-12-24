@@ -1,0 +1,1144 @@
+// The town. You draw streets; this decides what stands beside them, builds it,
+// and remembers what you drew.
+//
+// Three things are kept: which cells are street, which homes you raised, and
+// which cells you cleared. Everything else is worked out from those by
+// `plan`, so undo and saving are one line of text, and the same streets always
+// make the same town.
+
+const WHITE: Color = Color(0.9647, 0.9131, 0.807);
+const STONE: Color = Color(0.4851, 0.4179, 0.3185);
+const DARK: Color = Color(0.2664, 0.2232, 0.1683);
+const PANE: Color = Color(0.0497, 0.0931, 0.1248);
+const WOOD: Color = Color(0.3613, 0.1946, 0.0844);
+const POST: Color = Color(0.1529, 0.0802, 0.0409);
+const COB: Color = Color(0.6939, 0.5647, 0.3763);
+const COPPER: Color = Color(0.1144, 0.3515, 0.2747);
+const LAWN: Color = Color(0.3663, 0.5841, 0.1384);
+const BLOSSOM: Color = Color(0.8714, 0.3864, 0.4342);
+const PINE: Color = Color(0.0467, 0.1946, 0.0908);
+const GOLD: Color = Color(0.7454, 0.4342, 0.0685);
+const BRICK: Color = Color(0.4342, 0.1441, 0.0802);
+const POND: Color = Color(0.2086, 0.552, 0.624);
+const FL: number = 0.62;      // a storey
+const ST: number = 0.36;      // street height
+const TALLEST: number = 10.0; // storeys
+
+// What a cell is.
+const WILD: number = 0.0;
+const STREET: number = 1.0;
+const HOME: number = 2.0;
+const GARDEN: number = 3.0;
+const TREES: number = 5.0;    // only of what is built: wild land with something on it
+
+const SAVE: String = "borough.streets.1";
+// One character a cell: how many storeys were added to a home, or
+// s for a street, or x for a cell cleared of its home.
+const MARKS: String = "0123456789sx";
+
+state Game {
+    var tool: number = 0.0;          // 0 draw, 1 erase, 2 look
+    var dusk_goal: number = 0.0;     // 0 day, 1 night
+    var dusk: number = 0.0;          // where the light has got to
+    var sound: number = 1.0;
+    var undo_asked: number = 0.0;
+    var undo_left: number = 0.0;
+    var drawing: number = 0.0;
+    var ready: number = 0.0;
+    var streets: number = 0.0;
+    var homes: number = 0.0;
+    var tallest: number = 0.0;
+    var waiting: number = 0.0;       // cells still to be built
+}
+
+shared fn chance(a: number, b: number) -> number {
+    let s = sin(a * 12.9898 + b * 78.233 + 3.7) * 43758.5453;
+    return s - floor(s);
+}
+fn pick(count: number, a: number, b: number) -> number { return floor(chance(a, b) * count); }
+fn dim(c: Color, f: number) -> Color { return Color(c.r * f, c.g * f, c.b * f); }
+fn up(p: Vec3, y: number) -> Vec3 { return Vec3(p.x, y, p.z); }
+fn yes(b: bool) -> number { if b { return 1.0; } return 0.0; }
+
+// A box in a wall's frame: along, up and out.
+fn slab(o: Vec3, x: Vec3, a0: number, a1: number, u0: number, u1: number, d0: number, d1: number) {
+    Mesh.box(o, x, Vec3(0.0, 1.0, 0.0), Vec3(a0, u0, d0), Vec3(a1, u1, d1));
+}
+
+script Town {
+    @export let cell_prefab: Prefab;
+
+    // The island, as it was baked.
+    let px: List<number> = grid_px();
+    let pz: List<number> = grid_pz();
+    let corners: List<number> = grid_corners();
+    let beside: List<number> = grid_beside();
+    let ring_at: List<number> = grid_ring_at();
+    let ring_a: List<number> = grid_ring_a();
+    let ring_b: List<number> = grid_ring_b();
+    let round_at: List<number> = grid_round_at();
+    let round: List<number> = grid_round();
+    let land: List<number> = grid_land();
+    let wild: List<number> = grid_wild();
+    let ward_at: List<number> = grid_ward_at();
+    let ward: List<number> = grid_ward();
+    let cx: List<number> = grid_x();
+    let cz: List<number> = grid_z();
+    let walls: List<Color> = [Color(0.8148, 0.4564, 0.0723), Color(0.7231, 0.1559, 0.0908), Color(0.8963, 0.7682, 0.5711), Color(0.2122, 0.4342, 0.3813), Color(0.7991, 0.3231, 0.2384), Color(0.9216, 0.8796, 0.7913), Color(0.521, 0.1248, 0.0802), Color(0.2874, 0.4735, 0.5841), Color(0.8714, 0.624, 0.2705), Color(0.6939, 0.2747, 0.0762), Color(0.4851, 0.5711, 0.3231)];
+    let roofs: List<Color> = [Color(0.4621, 0.1301, 0.0723), Color(0.3813, 0.0976, 0.0578), Color(0.5271, 0.1946, 0.0908), Color(0.2664, 0.0865, 0.0648), Color(0.1046, 0.1413, 0.1779), Color(0.4621, 0.1301, 0.0723)];
+    let leaves: List<Color> = [Color(0.1144, 0.3231, 0.0704), Color(0.1746, 0.402, 0.0762), Color(0.0723, 0.2542, 0.0802), Color(0.2747, 0.4621, 0.0844)];
+    let cloths: List<Color> = [Color(0.6939, 0.0953, 0.0497), Color(0.9647, 0.9131, 0.807), Color(0.8148, 0.4564, 0.0723), Color(0.0467, 0.2122, 0.2874)];
+    let doors: List<Color> = [Color(0.0284, 0.1274, 0.1683), Color(0.2542, 0.0437, 0.0273), Color(0.0452, 0.147, 0.0685), Color(0.6939, 0.3564, 0.0452)];
+
+    // What the player drew.
+    var streets: List<number> = [];
+    var is_street: List<bool> = [];
+    var raised: List<number> = [];
+    var cleared: List<bool> = [];
+    var crowd: List<number> = [];        // streets within reach of each cell
+
+    // What the town made of it.
+    var kind: List<number> = [];
+    var floors: List<number> = [];
+    var own: List<number> = [];          // storeys before its house evened them out
+    var house: List<number> = [];        // the house a cell belongs to, or -1
+    var roof: List<number> = [];         // 0 pitched, 1 flat, 2 spire, 3 landmark
+    var square: List<number> = [];
+    var door: List<number> = [];         // by house: cell * 4 + edge
+    var looks: List<number> = [];
+    var woody: List<bool> = [];
+    var changed: List<number> = [];      // cells whose plan is not empty
+
+    // A plan in the making. It takes three frames, so that a town over the
+    // whole island still fits a script's budget.
+    var stage: number = 0.0;
+    var stale: bool = false;
+    var touched: List<number> = [];
+    var squares: List<number> = [];
+    var queued: List<bool> = [];         // whether each cell is waiting to be built
+    var homes: List<number> = [];
+    var size: List<number> = [];
+    var asked: List<number> = [];        // the plan that last looked at each cell
+    var spoken: List<number> = [];       // the plan that last put a square near each cell
+    var turn: number = 0.0;
+    var stirred: number = -1.0;          // how far round them it has got
+
+    // What stands there now.
+    var shown: List<number> = [];
+    var worn: List<Entity> = [];
+    var has: List<bool> = [];
+    var was_kind: List<number> = [];
+    var was_floors: List<number> = [];
+    var queue: List<number> = [];
+    var dusk_shown: number = 0.0;
+
+    // Cells on their way up.
+    var popping: List<number> = [];
+    var pop_at: List<number> = [];
+    var pop_from: List<number> = [];
+    var clock: number = 0.0;
+    var from_x: number = 0.0;
+    var from_z: number = 0.0;
+    var notes: number = 0.0;
+
+    // Opening, and undo.
+    var opening: number = 0.0;
+    var to_change: List<number> = [];
+    var to_mark: List<number> = [];
+    var past: List<String> = [];
+
+    // The hand.
+    var down: bool = false;
+    var moved: bool = false;
+    var blocked: bool = false;
+    var drew: bool = false;              // whether this stroke has changed anything
+    var pressed: Vec2 = Vec2(0.0, 0.0);
+    var press_o: Vec3 = Vec3(0.0, 0.0, 0.0);
+    var press_d: Vec3 = Vec3(0.0, 0.0, 0.0);
+    var at_x: number = 0.0;
+    var at_z: number = 0.0;
+    var aim_x: number = 0.0;
+    var aim_z: number = 0.0;
+    var laid: number = 0.0;              // cells this frame has changed
+    var path: List<number> = [];
+    var mine: List<number> = [];         // the stroke that laid each street
+    var stroke: number = 0.0;
+    var scans: number = 0.0;
+    var under: number = -1.0;
+
+    fn start_cell(i: number) {
+        is_street.push(false); raised.push(0.0); cleared.push(false); crowd.push(0.0);
+        kind.push(WILD); floors.push(0.0); own.push(0.0); house.push(-1.0); roof.push(0.0); square.push(0.0); door.push(-1.0);
+        looks.push(0.0); asked.push(0.0); spoken.push(-1.0); size.push(1.0); shown.push(-1.0); queued.push(false); worn.push(this.entity); has.push(false);
+        was_kind.push(WILD); was_floors.push(0.0); pop_at.push(0.0); pop_from.push(0.0); mine.push(0.0);
+        var inland = land[i] == 1.0;
+        for k in 0.0..4.0 { let m = beside[i * 4.0 + k]; if m < 0.0 { inland = false; } else { if land[m] == 0.0 { inland = false; } } }
+        woody.push(inland && (wild[i] > 0.53 || chance(i, 91.0) < 0.12));
+    }
+
+    fn start() {
+        for i in 0.0..land.length { start_cell(i); }
+        Game.sound = Save.number("borough.sound", 1.0);
+        Game.dusk_goal = Save.number("borough.night", 0.0);
+        Game.dusk = Game.dusk_goal;
+        dusk_shown = Game.dusk;
+        ask_for(Save.text(SAVE, ""));
+    }
+
+    fn update(dt: number) {
+        clock += dt;
+        scans = 0.0;
+        if Input.Keyboard.just_pressed("L") { Scene.restart("borough.scene"); return; }   // opens the save again
+        if to_change.length > 0.0 { apply(); return; }
+        if opening == 0.0 { opening = 1.0; stale = true; }
+        if opening == 2.0 { hand(); }
+        if stage > 0.0 || (stale && queue.length == 0.0) || (stale && down) { plan(); } else { raise_town(); }
+        pop();
+        relight();
+        Game.waiting = queue.length + stage + yes(stale);
+        Game.undo_left = past.length;
+        if opening == 1.0 && Game.waiting == 0.0 { opening = 2.0; Game.ready = 1.0; }
+    }
+
+    // A few cells a frame, so a big change arrives as a ripple.
+    fn raise_town() {
+        var n = 0.0;
+        var most = 10.0;
+        if opening < 2.0 { most = 24.0; }
+        while n < most && queue.length > 0.0 { let i = queue.pop(); queued[i] = false; build(i); n += 1.0; }
+    }
+
+    // ---- The hand
+
+    // One finger draws, rubs out or taps. A second finger means the camera,
+    // so whatever the first had begun is taken back.
+    fn hand() {
+        if Game.undo_asked > 0.0 {
+            Game.undo_asked = 0.0;
+            if !down && past.length > 0.0 { ask_for(past.pop()); keep(); return; }
+        }
+        let fingers = Input.Touch.count;
+        if fingers >= 2.0 {
+            if down && moved { Game.drawing = 0.0; if drew { ask_for(past.pop()); } else { past.pop(); } }
+            down = false; blocked = true;
+            return;
+        }
+        if blocked { if fingers == 0.0 && !Pointer.is_down("Left") { blocked = false; } return; }
+        if Pointer.just_pressed("Left") && !Pointer.over_ui && Game.tool < 2.0 {
+            down = true; moved = false;
+            pressed = Pointer.overlay; press_o = Pointer.ray_origin; press_d = Pointer.ray_direction;
+        }
+        if !down { return; }
+        if Pointer.is_down("Left") {
+            if !moved && pressed.distance(Pointer.overlay) > 0.022 {
+                moved = true;
+                begin(); aim();
+                let t = (ST - press_o.y) / press_d.y;
+                at_x = press_o.x + press_d.x * t; at_z = press_o.z + press_d.z * t;
+                touch(cell_at(at_x, at_z, -1.0));
+            }
+            if moved { aim(); drag(); }
+            return;
+        }
+        if moved { if !drag() { return; } finish(); } else { tap(hit(press_o, press_d)); }
+        down = false;
+    }
+
+    fn begin() {
+        past.push(packed());
+        if past.length > 60.0 { past.remove_at(0.0); }
+        stroke += 1.0; path = []; drew = false; under = -1.0;
+        Game.drawing = 1.0;
+    }
+
+    fn finish() {
+        if drew { keep(); } else { past.pop(); }
+        Game.drawing = 0.0;
+    }
+
+    fn aim() {
+        if Pointer.ray_direction.y > -0.05 { return; }
+        let t = (ST - Pointer.ray_origin.y) / Pointer.ray_direction.y;
+        aim_x = Pointer.ray_origin.x + Pointer.ray_direction.x * t; aim_z = Pointer.ray_origin.z + Pointer.ray_direction.z * t;
+    }
+
+    // Follows the finger, a few new cells a frame however fast it flicks.
+    // True once it has caught up.
+    fn drag() -> bool {
+        let dx = aim_x - at_x; let dz = aim_z - at_z;
+        let steps = max(1.0, ceil(sqrt(dx * dx + dz * dz) / 0.22));
+        let x = at_x; let z = at_z;
+        laid = 0.0;
+        for k in 1.0..(min(steps, 60.0) + 1.0) {
+            at_x = x + dx * k / steps; at_z = z + dz * k / steps;
+            touch(cell_at(at_x, at_z, under));
+            if laid >= 6.0 && k < steps { return false; }
+        }
+        return steps <= 60.0;
+    }
+
+    fn touch(i: number) {
+        if i < 0.0 { return; }
+        under = i;
+        if Game.tool == 1.0 { wipe(i); } else { draw(i); }
+    }
+
+    fn at_edge(i: number) -> bool {
+        for k in 0.0..4.0 { if beside[i * 4.0 + k] < 0.0 { return true; } }
+        return false;
+    }
+    fn touching(a: number, b: number) -> bool {
+        for k in 0.0..4.0 { if beside[a * 4.0 + k] == b { return true; } }
+        return false;
+    }
+
+    // Extends the stroke by one cell, keeping the street one cell wide.
+    fn draw(i: number) {
+        if at_edge(i) { return; }
+        if path.length > 0.0 {
+            let last = path[path.length - 1.0];
+            if last == i { return; }
+            if !touching(last, i) {
+                // Crossed a corner: go round by whichever side is street already.
+                var by = -1.0;
+                for k in 0.0..4.0 {
+                    let m = beside[last * 4.0 + k];
+                    if m >= 0.0 { if touching(m, i) && (by < 0.0 || is_street[m]) { by = m; } }
+                }
+                if by >= 0.0 { step_to(by); }
+            }
+        }
+        step_to(i);
+    }
+
+    fn step_to(i: number) {
+        if at_edge(i) { return; }
+        if path.length > 1.0 {
+            // Cut the corner a wobbling finger leaves.
+            let last = path[path.length - 1.0];
+            if mine[last] == stroke && touching(path[path.length - 2.0], i) { unlay(last); mine[last] = 0.0; path.pop(); }
+        }
+        if !is_street[i] {
+            cleared[i] = false; raised[i] = 0.0;
+            lay(i);
+            mine[i] = stroke;
+            note(i);
+            play("tock", 0.5);
+        }
+        path.push(i);
+    }
+
+    fn wipe(i: number) {
+        if is_street[i] { unlay(i); } else { if kind[i] == HOME && !cleared[i] { cleared[i] = true; raised[i] = 0.0; } else { return; } }
+        note(i);
+        play("tock", 0.4);
+    }
+
+    // A tap raises a home, or lays one cell of street.
+    fn tap(i: number) {
+        if i < 0.0 { return; }
+        if at_edge(i) { return; }
+        begin();
+        if Game.tool == 1.0 { wipe(i); }
+        else { if kind[i] == HOME && !is_street[i] && !cleared[i] {
+            if floors[i] < TALLEST {
+                var more = floors[i] + 1.0 - own[i];
+                if roof[i] == 3.0 { more = 1.0; }
+                raised[i] = min(9.0, raised[i] + more);
+                note(i);
+            }
+        } else { step_to(i); } }
+        finish();
+    }
+
+    fn note(i: number) { stale = true; drew = true; from_x = cx[i]; from_z = cz[i]; }
+
+    // The cell under a ray: a home it meets on the way down, or the ground.
+    fn hit(o: Vec3, d: Vec3) -> number {
+        if d.y > -0.05 { return -1.0; }
+        var y = min(o.y, ST + (TALLEST + 3.0) * FL);
+        var c = -1.0;
+        while y > ST {
+            let t = (y - o.y) / d.y;
+            c = cell_at(o.x + d.x * t, o.z + d.z * t, c);
+            if c >= 0.0 { if kind[c] == HOME && y < ST + floors[c] * FL + 0.35 { return c; } }
+            y += d.y * 0.2;
+        }
+        let t = (ST - o.y) / d.y;
+        return cell_at(o.x + d.x * t, o.z + d.z * t, c);
+    }
+
+    fn within(i: number, x: number, z: number) -> bool {
+        let c = i * 4.0; var a = corners[c + 3.0];
+        for k in 0.0..4.0 {
+            let b = corners[c + k];
+            if (px[b] - px[a]) * (z - pz[a]) - (pz[b] - pz[a]) * (x - px[a]) > 0.0 { return false; }
+            a = b;
+        }
+        return true;
+    }
+
+    // Looks near the last cell first; searching the island is dear.
+    fn cell_at(x: number, z: number, near_to: number) -> number {
+        if x * x + z * z > 460.0 { return -1.0; }
+        if near_to >= 0.0 {
+            if within(near_to, x, z) { return near_to; }
+            for k in 0.0..(ring_at[near_to + 1.0] - ring_at[near_to]) { let m = near(near_to, k); if within(m, x, z) { return m; } }
+        }
+        if scans > 8.0 { return -1.0; }
+        scans += 1.0;
+        for v in ward_of(z - 1.6)..(ward_of(z + 1.6) + 1.0) { for u in ward_of(x - 1.6)..(ward_of(x + 1.6) + 1.0) {
+            for n in ward_at[v * 14.0 + u]..ward_at[v * 14.0 + u + 1.0] {
+                let i = ward[n]; let dx = cx[i] - x; let dz = cz[i] - z;
+                if dx * dx + dz * dz < 2.6 { if within(i, x, z) { return i; } }
+            }
+        } }
+        return -1.0;
+    }
+
+    // ---- Remembering
+
+    fn packed() -> String {
+        var text = "";
+        for i in 0.0..land.length {
+            var m = raised[i];
+            if is_street[i] { m = 10.0; }
+            if cleared[i] { m = 11.0; }
+            text = text + MARKS.slice(m, m + 1.0);
+        }
+        return text;
+    }
+
+    fn keep() { if to_change.length == 0.0 { Save.set_text(SAVE, packed()); } }
+
+    // Turns the drawing into a remembered one. Laying a street costs a walk
+    // over the island, so the differences are worked through over some frames.
+    fn ask_for(text: String) {
+        if text.length != land.length { return; }
+        to_change = []; to_mark = [];
+        for i in 0.0..land.length {
+            var m = MARKS.find(text.slice(i, i + 1.0));
+            var now = raised[i];
+            if is_street[i] { now = 10.0; }
+            if cleared[i] { now = 11.0; }
+            if m >= 0.0 && m != now { to_change.push(i); to_mark.push(m); }
+        }
+        stale = true;
+    }
+
+    fn apply() {
+        var n = 0.0;
+        while n < 24.0 && to_change.length > 0.0 {
+            let i = to_change.pop(); let m = to_mark.pop();
+            if is_street[i] { unlay(i); }
+            raised[i] = 0.0; cleared[i] = m == 11.0;
+            if m == 10.0 { lay(i); } else { if m < 10.0 { raised[i] = m; } }
+            from_x = cx[i]; from_z = cz[i];
+            n += 1.0;
+        }
+        if to_change.length == 0.0 { stale = true; keep(); }
+    }
+
+    fn lay(i: number) {
+        is_street[i] = true;
+        reach(i, 1.0);
+    }
+
+    fn unlay(i: number) {
+        is_street[i] = false;
+        reach(i, -1.0);
+    }
+
+    fn reach(i: number, by: number) {
+        laid += 1.0;
+        let x = cx[i]; let z = cz[i];
+        for v in ward_of(z - 3.3)..(ward_of(z + 3.3) + 1.0) { for u in ward_of(x - 3.3)..(ward_of(x + 3.3) + 1.0) {
+            for n in ward_at[v * 14.0 + u]..ward_at[v * 14.0 + u + 1.0] {
+                let j = ward[n]; let dx = cx[j] - x; let dz = cz[j] - z;
+                if dx * dx + dz * dz < 10.89 { crowd[j] += by; }
+            }
+        } }
+    }
+
+    // Which row or column of the lookup grid a place is in.
+    fn ward_of(at: number) -> number { return clamp(floor((at + 23.1) / 3.3), 0.0, 13.0); }
+
+    // ---- Planning
+
+    fn paved(i: number) -> bool { return i >= 0.0 && is_street[i]; }
+
+    fn near(i: number, k: number) -> number {
+        let at = ring_at[i] + k;
+        if at < ring_a.length { return ring_a[at]; }
+        return ring_b[at - ring_a.length];
+    }
+
+    // Decides what every cell is, and queues those that look different now.
+    fn plan() {
+        stage += 1.0;
+        if stage == 1.0 { stale = false; plan_streets(); return; }
+        if stage == 2.0 { plan_squares(); return; }
+        if stage == 3.0 { plan_homes(); return; }
+        if stage == 4.0 { plan_houses(); return; }
+        if stage == 5.0 { plan_roofs(); return; }
+        if plan_changes() { stage = 0.0; stirred = -1.0; }
+    }
+
+    fn plan_streets() {
+        for i in changed { kind[i] = WILD; floors[i] = 0.0; house[i] = -1.0; roof[i] = 0.0; square[i] = 0.0; door[i] = -1.0; }
+        touched = changed;
+        changed = [];
+        // In a scattered order that is always the same, not the order they were
+        // drawn in: a save holds only where the streets are.
+        streets = [];
+        for k in 0.0..land.length {
+            let i = k * 613.0 % land.length;
+            if is_street[i] { streets.push(i); kind[i] = STREET; changed.push(i); }
+        }
+    }
+
+    // Squares: the middle of open paving.
+    fn plan_squares() {
+        squares = [];
+        for i in streets {
+            var k = ring_at[i + 1.0] - ring_at[i] - 1.0;
+            var open = k >= 6.0;
+            while open && k >= 0.0 { open = is_street[near(i, k)]; k -= 1.0; }
+            if !open || spoken[i] == turn { continue; }
+            square[i] = 1.0 + pick(2.0, i, 5.0); squares.push(i);
+            // No other square within two cells of this one.
+            for a in 0.0..(ring_at[i + 1.0] - ring_at[i]) {
+                let m = near(i, a); spoken[m] = turn;
+                for b in 0.0..(ring_at[m + 1.0] - ring_at[m]) { spoken[near(m, b)] = turn; }
+            }
+        }
+    }
+
+    fn plan_homes() {
+        // Houses line every street on land, and stand on quays at the water's edge.
+        homes = [];
+        for s in streets {
+            if land[s] == 0.0 { continue; }
+            for k in 0.0..4.0 {
+                let i = beside[s * 4.0 + k];
+                if i < 0.0 { continue; }
+                if kind[i] != WILD || cleared[i] { continue; }
+                var fits = land[i] == 1.0; var edge = false; var corner = false; var last = paved(beside[i * 4.0 + 3.0]);
+                for e in 0.0..4.0 {
+                    let m = beside[i * 4.0 + e];
+                    if m < 0.0 { edge = true; } else { if land[m] == 1.0 { fits = true; } }
+                    let here = paved(m);
+                    if here && last { corner = true; }
+                    last = here;
+                }
+                if edge || !fits { continue; }
+                kind[i] = HOME;
+                var f = 1.0 + floor(clamp((crowd[i] - 5.0) * 0.16, 0.0, 3.1) + chance(i, 1.0) * 0.95);
+                if corner && chance(i, 2.0) < 0.6 { f += 1.0; }
+                floors[i] = min(TALLEST, min(5.0, f) + raised[i]);
+                own[i] = floors[i];
+                house[i] = i; size[i] = 1.0;
+                door[i] = 0.0 - yes(corner);       // remembered until doors are hung
+                homes.push(i);
+                changed.push(i);
+            }
+        }
+    }
+
+    fn plan_houses() {
+        // Join neighbours into houses of up to three cells, likeliest first.
+        var pairs: List<Vec3> = [];
+        for i in homes { for k in 0.0..4.0 {
+            let m = beside[i * 4.0 + k];
+            if m > i { if kind[m] == HOME { let h = chance(i * 3.0 + 1.0, m); if h < 0.5 { pairs.push(Vec3(floor(h * 10.0), i, m)); } } }
+        } }
+        for likely in 0.0..5.0 { for p in pairs {
+            if p.x != likely { continue; }
+            let a = root(p.y); let b = root(p.z);
+            if a != b && size[a] + size[b] <= 3.0 {
+                house[b] = a; size[a] += size[b]; floors[a] = max(floors[a], floors[b]);
+            }
+        } }
+        for i in homes { let r = root(i); floors[r] = max(floors[r], floors[i]); }
+        // A landmark tower looks over each square.
+        for q in squares {
+            var best = -1.0; var far = 3.4;
+            for i in homes { if house[i] == i && size[i] == 1.0 && roof[i] == 0.0 {
+                let d = apart(i, q); if d < far { far = d; best = i; }
+            } }
+            if best >= 0.0 { roof[best] = 3.0; floors[best] += 3.0; }
+        }
+    }
+
+    fn plan_roofs() {
+        var hung: List<number> = [];
+        for i in homes { hung.push(door[i]); }
+        var tall = 0.0;
+        for i in homes {
+            let r = root(i);
+            house[i] = r;
+            floors[i] = min(TALLEST, floors[r]);
+            tall = max(tall, floors[i]);
+        }
+        var n = 0.0;
+        for i in homes {
+            if house[i] == i && roof[i] != 3.0 {
+                if size[i] == 1.0 && hung[n] < 0.0 && floors[i] > 2.0 && chance(i, 14.0) < 0.6 { roof[i] = 2.0; }
+                else { if chance(i, 15.0) < 0.13 && floors[i] > 1.0 { roof[i] = 1.0; } }
+            }
+            door[i] = -1.0;
+            n += 1.0;
+        }
+        for i in homes {
+            let r = house[i];
+            if r != i { roof[i] = roof[r]; }
+            for k in 0.0..4.0 { if paved(beside[i * 4.0 + k]) {
+                let code = i * 4.0 + k;
+                if door[r] < 0.0 || chance(code, 62.0) < chance(door[r], 62.0) { door[r] = code; }
+            } }
+        }
+        // What is left beside houses becomes gardens.
+        for i in homes { for k in 0.0..4.0 {
+            let m = beside[i * 4.0 + k];
+            if m >= 0.0 { if kind[m] == WILD && land[m] == 1.0 { kind[m] = GARDEN; changed.push(m); } }
+        } }
+        Game.streets = streets.length; Game.homes = homes.length; Game.tallest = tall;
+    }
+
+    // A cell is built again only when something it can see has changed. Looking
+    // round every cell is the dear part, so a big town spreads it over frames.
+    fn plan_changes() -> bool {
+        if stirred < 0.0 {
+            turn += 1.0; notes = 7.0; stirred = 0.0;
+            for i in touched { if kind[i] == WILD { looks[i] = 0.0; } }
+            for i in changed { looks[i] = look(i); }
+            if opening < 2.0 { for i in 0.0..land.length { if woody[i] { touched.push(i); } } }
+            return false;
+        }
+        let all = touched.length + changed.length;
+        let stop = min(all, stirred + 160.0);
+        for k in stirred..stop { if k < touched.length { stir(touched[k]); } else { stir(changed[k - touched.length]); } }
+        stirred = stop;
+        return stirred == all;
+    }
+
+    fn stir(i: number) {
+        want(i);
+        for k in 0.0..(ring_at[i + 1.0] - ring_at[i]) { want(near(i, k)); }
+    }
+
+    fn want(i: number) {
+        if asked[i] == turn { return; }
+        asked[i] = turn;
+        if kind[i] == WILD && !has[i] && !woody[i] { return; }
+        var key = looks[i];
+        for k in 0.0..(ring_at[i + 1.0] - ring_at[i]) { key = (key * 31.0 + looks[near(i, k)]) % 1000003.0; }
+        if key == shown[i] { return; }
+        shown[i] = key;
+        if !queued[i] { queued[i] = true; queue.push(i); }
+    }
+
+    fn look(i: number) -> number {
+        if kind[i] == WILD { return 0.0; }
+        var hung = 0.0;
+        if kind[i] == HOME { let d = door[house[i]]; hung = yes(d >= i * 4.0 && d < i * 4.0 + 4.0) * 0.5; }
+        return kind[i] + 5.0 * roof[i] + 20.0 * floors[i] + 240.0 * (house[i] + 1.0) + 7.0 * square[i] + hung;
+    }
+
+    fn root(i: number) -> number { var r = i; while house[r] != r { r = house[r]; } return r; }
+    fn apart(a: number, b: number) -> number { let x = cx[a] - cx[b]; let z = cz[a] - cz[b]; return sqrt(x * x + z * z); }
+
+    // Which way is out across an edge of a cell.
+    fn outward(i: number, k: number) -> Vec3 {
+        let a = corners[i * 4.0 + k]; let b = corners[i * 4.0 + (k + 1.0) % 4.0];
+        return Vec3(pz[a] - pz[b], 0.0, px[b] - px[a]).normalized;
+    }
+    fn over(i: number, m: number) -> number {
+        if m >= 0.0 { if kind[m] == HOME && floors[m] >= floors[i] { return 0.0; } }
+        return 0.11;
+    }
+
+    // ---- Building
+
+    fn wooded(i: number) -> bool {
+        if !woody[i] || kind[i] != WILD { return false; }
+        for k in 0.0..(ring_at[i + 1.0] - ring_at[i]) { if is_street[near(i, k)] { return false; } }
+        return true;
+    }
+
+    fn build(i: number) {
+        var what = kind[i];
+        if what == WILD { if wooded(i) { what = TREES; } }
+        let before = was_kind[i]; let grew = before != what || was_floors[i] != floors[i];
+        was_kind[i] = what; was_floors[i] = floors[i];
+        if what == WILD {
+            if has[i] && before != WILD { Mesh.remove(worn[i]); }
+            return;
+        }
+        if !has[i] {
+            let made = World.spawn_child(cell_prefab, this.entity);
+            made.transform.position = Vec3(cx[i], 0.0, cz[i]);
+            worn[i] = made; has[i] = true;
+        }
+        let x = cx[i]; let z = cz[i]; let c = i * 4.0;
+        let a = corners[c]; let b = corners[c + 1.0]; let d = corners[c + 2.0]; let e = corners[c + 3.0];
+        let p = [Vec3(px[a] - x, 0.0, pz[a] - z), Vec3(px[b] - x, 0.0, pz[b] - z), Vec3(px[d] - x, 0.0, pz[d] - z), Vec3(px[e] - x, 0.0, pz[e] - z)];
+        Mesh.begin();
+        if what == STREET { street(i, p); }
+        if what == HOME { home(i, p); }
+        if what == GARDEN { garden(i, p); }
+        if what == TREES { woods(i, p); }
+        Mesh.finish(worn[i]);
+        shine(i);
+        if opening == 2.0 && grew {
+            var from = 0.0; if before == what { from = 0.72; }
+            var wait = 0.0;
+            if what != STREET { let dx = x - from_x; let dz = z - from_z; wait = 0.03 + sqrt(dx * dx + dz * dz) * 0.05 + chance(i, 3.0) * 0.08; }
+            pop_at[i] = clock + min(wait, 1.2); pop_from[i] = from;
+            if !popping.contains(i) { popping.push(i); }
+            stand(i);
+        }
+    }
+
+    // ---- The pop: a cell springs up, wide first and then tall.
+
+    fn pop() {
+        var at = popping.length;
+        while at > 0.0 {
+            at -= 1.0;
+            let i = popping[at];
+            let before = clock - Time.delta < pop_at[i];
+            if stand(i) { popping.remove_at(at); }
+            if before && clock >= pop_at[i] && was_kind[i] == HOME && notes > 0.0 {
+                notes -= 1.0;
+                play("pluck-" + min(9.0, was_floors[i] - 1.0 + pick(3.0, i, clock)).fixed(0), 0.35);
+            }
+        }
+    }
+
+    // Poses one cell; true once it has settled.
+    fn stand(i: number) -> bool {
+        var long = 0.62; if was_kind[i] == STREET { long = 0.3; }
+        let u = (clock - pop_at[i]) / long;
+        let cell = worn[i];
+        if u >= 1.0 { cell.transform.scale = Vec3(1.0, 1.0, 1.0); return true; }
+        let from = pop_from[i];
+        if u <= 0.0 {
+            if from == 0.0 { cell.transform.scale = Vec3(0.01, 0.01, 0.01); }
+            return false;
+        }
+        let e = 1.0 - exp(-6.0 * u) * cos(u * 13.0);
+        let y = max(0.01, from + (1.0 - from) * e);
+        var w = 1.0 + (1.0 - y) * 0.22;
+        if from == 0.0 { w = w * min(1.0, 0.6 + u * 2.0); }
+        cell.transform.scale = Vec3(w, y, w);
+        return false;
+    }
+
+    fn play(name: String, volume: number) {
+        if Game.sound > 0.0 { Audio.play("sounds/" + name + ".wav", volume); }
+    }
+
+    // ---- Light in the windows
+
+    fn shine(i: number) { Mesh.glow(worn[i], Color(1.0, 0.4, 0.09), 0.04 + dusk_shown * 1.5); }
+
+    fn relight() {
+        if abs(Game.dusk - dusk_shown) < 0.02 && Game.dusk != Game.dusk_goal { return; }
+        if Game.dusk == dusk_shown { return; }
+        dusk_shown = Game.dusk;
+        for i in 0.0..land.length { if was_kind[i] == HOME || was_kind[i] == STREET { shine(i); } }
+    }
+
+    // ---- Homes
+
+    fn home(i: number, p: List<Vec3>) {
+        let f = floors[i]; let r = house[i]; let top = ST + f * FL;
+        for k in 0.0..4.0 {
+            let m = beside[i * 4.0 + k];
+            var from = 0.0;
+            if m >= 0.0 { if kind[m] == 2.0 { if house[m] == r { continue; } from = floors[m]; } }
+            if from >= f { continue; }
+            var base = 0.1; if m >= 0.0 { if land[m] == 0.0 { base = -1.1; } }
+            wall(p[k], p[(k + 1.0) % 4.0], from, f, i, k, base, paved(m), door[r] == i * 4.0 + k);
+        }
+        cover(i, p, top);
+        if roof[i] == 3.0 {
+            for k in 0.0..4.0 {
+                let a = p[k]; let b = p[(k + 1.0) % 4.0]; let x = (b - a).normalized; let n = outward(i, k);
+                let o = up((a + b) * 0.5 + n * 0.04, top - 0.42);
+                Mesh.paint(WHITE, 0.8);
+                for j in 0.0..12.0 {
+                    let s = j / 12.0 * TAU; let t = (j + 1.0) / 12.0 * TAU;
+                    Mesh.triangle(o, o + x * (cos(s) * 0.24) + Vec3(0.0, sin(s) * 0.24, 0.0), o + x * (cos(t) * 0.24) + Vec3(0.0, sin(t) * 0.24, 0.0));
+                }
+                Mesh.paint(POST, 0.0);
+                slab(o, x, -0.015, 0.015, 0.0, 0.18, 0.0, 0.02);
+                slab(o, x, 0.0, 0.12, -0.015, 0.015, 0.0, 0.02);
+            }
+        }
+    }
+
+    fn pane(o: Vec3, x: Vec3, n: Vec3, c: number, y: number, w: number, h: number, r: number, seed: number) {
+        Mesh.paint(WHITE, 0.0);
+        slab(o, x, c - w / 2.0 - 0.035, c + w / 2.0 + 0.035, y - 0.035, y + h + 0.035, 0.0, 0.03);
+        var on = 0.0; if chance(seed, 50.0) < 0.62 { on = 0.55 + chance(seed, 51.0) * 0.45; }
+        Mesh.paint(PANE, on);
+        let q = o + n * 0.034 + Vec3(0.0, y, 0.0); let rise = Vec3(0.0, h, 0.0);
+        let g = w / 2.0 - 0.008;
+        let a = q + x * (c - w / 2.0); let b = q + x * (c + 0.008);
+        Mesh.quad(a, a + x * g, a + x * g + rise, a + rise);
+        Mesh.quad(b, b + x * g, b + x * g + rise, b + rise);
+        if r >= 0.0 && chance(r, 60.0) < 0.45 {
+            Mesh.paint(doors[pick(4.0, r, 61.0)], 0.0);
+            let l = c - w / 2.0 - 0.035; let e = c + w / 2.0 + 0.035;
+            slab(o, x, l - w * 0.42, l, y - 0.02, y + h + 0.02, 0.0, 0.028);
+            slab(o, x, e, e + w * 0.42, y - 0.02, y + h + 0.02, 0.0, 0.028);
+        }
+        if chance(seed, 52.0) < 0.3 {
+            Mesh.paint(WOOD, 0.0);
+            slab(o, x, c - w / 2.0 - 0.03, c + w / 2.0 + 0.03, y - 0.09, y - 0.02, 0.0, 0.09);
+            for k in 0.0..3.0 {
+                if k == 1.0 { Mesh.paint(cloths[pick(3.0, seed, 53.0)], 0.0); } else { Mesh.paint(leaves[1.0], 0.0); }
+                slab(o, x, c - w / 2.0 + k * w / 3.0, c - w / 2.0 + k * w / 3.0 + w / 3.6, y - 0.03, y + 0.035, 0.02, 0.09);
+            }
+        }
+    }
+
+    fn wall(a: Vec3, b: Vec3, f0: number, f1: number, i: number, k: number, base: number, fronts: bool, has_door: bool) {
+        let r = house[i]; let seed = i * 4.0 + k;
+        let across = b - a; let l = across.length; let x = across / l; let n = Vec3(0.0 - x.z, 0.0, x.x);
+        let paint = walls[pick(11.0, r, 11.0)];
+        let y0 = ST + f0 * FL; let y1 = ST + f1 * FL;
+        if f0 == 0.0 {
+            Mesh.paint(STONE, 0.0);
+            Mesh.shaded_quad(up(a, base), up(b, base), up(b, ST), up(a, ST), 0.35, 0.35, 1.0, 1.0);
+            slab(up(a, ST), x, 0.0, l, 0.0, 0.09, 0.0, 0.025);
+        }
+        // Soft shading into the corner where a wall meets the ground or a lower roof.
+        let ym = min(y1, y0 + 0.42);
+        Mesh.paint(paint, 0.0);
+        Mesh.shaded_quad(up(a, y0), up(b, y0), up(b, ym), up(a, ym), 0.72, 0.72, 1.0, 1.0);
+        if ym < y1 { Mesh.quad(up(a, ym), up(b, ym), up(b, y1), up(a, y1)); }
+        Mesh.paint(WHITE, 0.0);
+        slab(up(a, y1), x, 0.0, l, -0.075, 0.0, 0.0, 0.035);
+        if l < 0.42 { return; }
+        var high = f1; if roof[i] == 3.0 { high -= 1.0; }
+        for f in f0..high {
+            let o = up(a, ST + f * FL); let sd = seed * 13.0 + f * 7.0 + 1.0;
+            if f == 0.0 && has_door {
+                let c = l / 2.0;
+                if chance(r, 63.0) < 0.42 && l > 0.7 { shop(o, x, n, c, seed); }
+                else {
+                    var d = 0.0; if l > 0.75 { d = -0.18; }
+                    Mesh.paint(WHITE, 0.0); slab(o, x, c + d - 0.125, c + d + 0.125, 0.0, 0.46, 0.0, 0.03);
+                    Mesh.paint(doors[pick(4.0, seed, 64.0)], 0.0); slab(o, x, c + d - 0.09, c + d + 0.09, 0.0, 0.42, 0.0, 0.045);
+                    Mesh.paint(STONE, 0.0); slab(o, x, c + d - 0.15, c + d + 0.15, 0.0, 0.05, 0.0, 0.12);
+                    if d < 0.0 { pane(o, x, n, c + 0.2, 0.2, 0.17, 0.25, r, sd); }
+                }
+            } else {
+                var h = 0.29; if f == 0.0 { h = 0.25; }
+                if l > 0.72 {
+                    pane(o, x, n, l * 0.25 + 0.03, 0.19, 0.17, h, r, sd);
+                    pane(o, x, n, l * 0.75 - 0.03, 0.19, 0.17, h, r, sd + 101.0);
+                } else { pane(o, x, n, l * 0.5, 0.19, 0.17, h, r, sd); }
+            }
+        }
+        if fronts && f0 == 0.0 && f1 > 2.0 && chance(seed, 66.0) < 0.35 {
+            let o = up(a, ST + FL * 2.0); let c = l / 2.0;
+            Mesh.paint(STONE, 0.0); slab(o, x, c - 0.32, c + 0.32, 0.0, 0.045, 0.0, 0.2);
+            Mesh.paint(POST, 0.0);
+            for j in 0.0..7.0 { slab(o, x, c - 0.31 + j * 0.1, c - 0.29 + j * 0.1, 0.04, 0.2, 0.17, 0.19); }
+            slab(o, x, c - 0.32, c + 0.32, 0.2, 0.225, 0.16, 0.2);
+        }
+    }
+
+    fn shop(o: Vec3, x: Vec3, n: Vec3, c: number, seed: number) {
+        Mesh.paint(WHITE, 0.0); slab(o, x, c - 0.3, c + 0.02, 0.1, 0.42, 0.0, 0.03);
+        Mesh.paint(PANE, 1.0); slab(o, x, c - 0.27, c - 0.01, 0.13, 0.39, 0.0, 0.034);
+        Mesh.paint(doors[pick(4.0, seed, 64.0)], 0.0); slab(o, x, c + 0.08, c + 0.27, 0.0, 0.42, 0.0, 0.035);
+        let stripe = cloths[[0.0, 2.0, 3.0][pick(3.0, seed, 65.0)]];
+        for k in 0.0..7.0 {
+            if k % 2.0 == 1.0 { Mesh.paint(WHITE, 0.0); } else { Mesh.paint(stripe, 0.0); }
+            let a = o + x * (c - 0.35 + k * 0.1); let b = a + x * 0.1;
+            let out = n * 0.26; let hem = Vec3(0.0, 0.45, 0.0); let low = Vec3(0.0, 0.4, 0.0); let high = Vec3(0.0, 0.55, 0.0);
+            Mesh.quad(a + out + hem, b + out + hem, b + high, a + high);
+            Mesh.quad(a + out + low, b + out + low, b + out + hem, a + out + hem);
+        }
+    }
+
+    fn cover(i: number, p: List<Vec3>, top: number) {
+        let r = house[i]; let c = i * 4.0; let tile = roofs_color(i);
+        var join: List<bool> = []; var none = true;
+        for k in 0.0..4.0 {
+            let m = beside[c + k]; var j = false;
+            if m >= 0.0 { j = house[m] == r; }
+            join.push(j); if j { none = false; }
+        }
+        if roof[i] == 1.0 {
+            Mesh.paint(dim(STONE, 1.12), 0.0);
+            Mesh.quad(up(p[0], top + 0.02), up(p[1], top + 0.02), up(p[2], top + 0.02), up(p[3], top + 0.02));
+            Mesh.paint(WHITE, 0.0);
+            for k in 0.0..4.0 { if !join[k] {
+                let a = p[k]; let b = p[(k + 1.0) % 4.0]; let l = a.distance(b);
+                slab(up(a, top), (b - a) / l, 0.0, l, -0.03, 0.17, -0.07, 0.04);
+            } }
+            if chance(i, 70.0) < 0.7 {
+                let q = up(inside(p, i, 0.3, 0.0), top);
+                Mesh.paint(WOOD, 0.0); Mesh.lathe(q, [Vec2(0.1, 0.0), Vec2(0.12, 0.13)], 7.0);
+                Mesh.paint(leaves[1.0], 0.0); Mesh.lathe(q, [Vec2(0.12, 0.13), Vec2(0.17, 0.2), Vec2(0.12, 0.36), Vec2(0.0, 0.42)], 7.0);
+            }
+            if chance(i, 71.0) < 0.5 {
+                let q = up(inside(p, i, 0.3, 5.0), top);
+                Mesh.paint(POST, 0.0); Mesh.lathe(q, [Vec2(0.015, 0.0), Vec2(0.015, 0.4)], 5.0);
+                Mesh.paint(cloths[0], 0.0); Mesh.lathe(q, [Vec2(0.0, 0.4), Vec2(0.26, 0.38), Vec2(0.0, 0.5)], 8.0);
+            }
+            return;
+        }
+        var rise = 0.5 + chance(r, 13.0) * 0.28;
+        let spire = roof[i] >= 2.0;
+        if spire { rise = 1.05; }
+        if roof[i] == 3.0 { rise = 1.7; }
+        // Corners stand out by each edge's overhang, solved so neighbours agree.
+        var q: List<Vec3> = [];
+        for k in 0.0..4.0 { q.push(eave(i, k, p[k], top, rise)); }
+        var axis = pick(2.0, i, 73.0);
+        if chance(r, 72.0) < 0.62 {
+            var k = 3.0;
+            while k >= 0.0 { if paved(beside[c + k]) { axis = k % 2.0; } k -= 1.0; }
+        }
+        let peak = Vec3(0.0, top + rise, 0.0);
+        var mid: List<Vec3> = []; var gable: List<bool> = [];
+        for k in 0.0..4.0 {
+            let m = (p[k] + p[(k + 1.0) % 4.0]) * 0.5;
+            let g = !spire && !join[k] && !join[(k + 1.0) % 4.0] && !join[(k + 3.0) % 4.0] && (!none || k % 2.0 == axis);
+            gable.push(g);
+            if join[k] { mid.push(up(m, top + rise)); }
+            else { if g { mid.push(up(m + outward(i, k) * over(i, beside[c + k]), top + rise)); }
+            else { mid.push((q[k] + q[(k + 1.0) % 4.0]) * 0.5); } }
+        }
+        Mesh.paint(tile, 0.0);
+        if spire {
+            for k in 0.0..4.0 {
+                let a = q[k]; let b = q[(k + 1.0) % 4.0];
+                let e = Vec3(a.x * 0.361, top + rise * 0.42, a.z * 0.361); let g = Vec3(b.x * 0.361, top + rise * 0.42, b.z * 0.361);
+                Mesh.shaded_quad(a, b, g, e, 0.8, 0.8, 1.0, 1.0);
+                Mesh.triangle(e, g, peak);
+            }
+            Mesh.paint(GOLD, 0.0);
+            Mesh.lathe(peak - Vec3(0.0, 0.05, 0.0), [Vec2(0.035, 0.0), Vec2(0.035, 0.12), Vec2(0.0, 0.3)], 5.0);
+        } else {
+            for k in 0.0..4.0 {
+                let a = q[k]; let m = mid[k]; let o = mid[(k + 3.0) % 4.0];
+                let sa = tone(a.y, top); 
+                Mesh.shaded_quad(a, m, peak, peak, sa, tone(m.y, top), 1.0, 1.0);
+                Mesh.shaded_quad(a, peak, o, o, sa, 1.0, tone(o.y, top), 1.0);
+            }
+        }
+        let drop = Vec3(0.0, 0.055, 0.0);
+        for k in 0.0..4.0 { if !join[k] {
+            let n = outward(i, k);
+            if over(i, beside[c + k]) > 0.0 {
+                let line = [q[k], mid[k], q[(k + 1.0) % 4.0]];
+                let back = n * 0.14 + Vec3(0.0, 0.05, 0.0);
+                for j in 0.0..2.0 {
+                    let a = line[j]; let b = line[j + 1.0];
+                    if gable[k] { Mesh.paint(WHITE, 0.0); } else { Mesh.paint(dim(tile, 0.62), 0.0); }
+                    Mesh.quad(a - drop, b - drop, b, a);
+                    Mesh.paint(dim(WHITE, 0.6), 0.0);
+                    Mesh.quad(a - drop - back, b - drop - back, b - drop, a - drop);
+                }
+            }
+            if gable[k] {
+                let a = up(p[k], top); let b = up(p[(k + 1.0) % 4.0], top); let l = a.distance(b);
+                Mesh.paint(walls[pick(11.0, r, 11.0)], 0.0);
+                Mesh.triangle(a, b, (a + b) * 0.5 + Vec3(0.0, rise - 0.03, 0.0));
+                if l > 0.55 { pane(a, (b - a) / l, n, l / 2.0, 0.1, 0.13, 0.19, -1.0, i * 3.0 + k); }
+            }
+        } }
+        if !spire && chance(i, 74.0) < 0.5 {
+            let m = mid[pick(4.0, i, 75.0)]; let o = Vec3(m.x * 0.33, top + rise * 0.45, m.z * 0.33); let h = rise * 0.62 + 0.2;
+            Mesh.paint(BRICK, 0.0); slab(o, Vec3(1.0, 0.0, 0.0), -0.07, 0.07, 0.0, h, -0.07, 0.07);
+            Mesh.paint(STONE, 0.0); slab(o, Vec3(1.0, 0.0, 0.0), -0.09, 0.09, h, h + 0.05, -0.09, 0.09);
+        }
+    }
+
+    fn roofs_color(i: number) -> Color {
+        if roof[i] == 3.0 { return COPPER; }
+        return roofs[pick(6.0, house[i], 12.0)];
+    }
+    fn tone(y: number, top: number) -> number { if y < top + 0.1 { return 0.8; } return 1.0; }
+
+    fn eave(i: number, k: number, p: Vec3, top: number, rise: number) -> Vec3 {
+        let v = corners[i * 4.0 + k]; let r = house[i];
+        var full = true; var ns: List<Vec3> = []; var os: List<number> = []; var most = 0.0;
+        for at in round_at[v]..round_at[v + 1.0] {
+            let d = round[at];
+            if house[d] != r { full = false; continue; }
+            for e in 0.0..4.0 {
+                if corners[d * 4.0 + e] != v && corners[d * 4.0 + (e + 1.0) % 4.0] != v { continue; }
+                let m = beside[d * 4.0 + e];
+                if m >= 0.0 { if house[m] == r { continue; } }
+                let o = over(i, m);
+                ns.push(outward(d, e)); os.push(o); most = max(most, o);
+            }
+        }
+        if full { return Vec3(p.x, top + rise, p.z); }
+        let y = top - most * 0.55;
+        if ns.length == 0.0 { return Vec3(p.x, y, p.z); }
+        let a = ns[0]; let b = ns[ns.length - 1.0]; let oa = os[0]; let ob = os[os.length - 1.0];
+        let det = a.x * b.z - a.z * b.x;
+        if ns.length > 1.0 && abs(det) > 0.25 {
+            return Vec3(p.x + (oa * b.z - a.z * ob) / det, y, p.z + (a.x * ob - oa * b.x) / det);
+        }
+        return Vec3(p.x + a.x * oa, y, p.z + a.z * oa);
+    }
+
+    // ---- Streets
+
+    fn between(p: List<Vec3>, u: number, v: number) -> Vec3 { return p[0].lerp(p[1], u).lerp(p[3].lerp(p[2], u), v); }
+    fn inside(p: List<Vec3>, i: number, m: number, s: number) -> Vec3 {
+        return between(p, m + (1.0 - 2.0 * m) * chance(i, 40.0 + s), m + (1.0 - 2.0 * m) * chance(i, 41.0 + s));
+    }
+
+    fn street(i: number, p: List<Vec3>) {
+        let c = i * 4.0;
+        var by: List<bool> = [];
+        for k in 0.0..4.0 { let m = beside[c + k]; var h = false; if m >= 0.0 { h = kind[m] == 2.0; } by.push(h); }
+        var at: List<Vec3> = []; var shade: List<number> = [];
+        for v in 0.0..5.0 { for u in 0.0..5.0 {
+            at.push(up(between(p, u / 4.0, v / 4.0), ST));
+            // Paving darkens towards the walls it runs up to.
+            var s = 1.0;
+            if by[0] { s = min(s, 0.68 + v * 0.3125); }
+            if by[1] { s = min(s, 1.93 - u * 0.3125); }
+            if by[2] { s = min(s, 1.93 - v * 0.3125); }
+            if by[3] { s = min(s, 0.68 + u * 0.3125); }
+            shade.push(s);
+        } }
+        for v in 0.0..4.0 { for u in 0.0..4.0 {
+            let a = v * 5.0 + u;
+            Mesh.paint(dim(COB, 0.9 + chance(i * 16.0 + u * 4.0 + v, 81.0) * 0.17), 0.0);
+            Mesh.shaded_quad(at[a], at[a + 1.0], at[a + 6.0], at[a + 5.0], shade[a], shade[a + 1.0], shade[a + 6.0], shade[a + 5.0]);
+        } }
+        var rim = -1.0;
+        for k in 0.0..4.0 {
+            let m = beside[c + k];
+            if m >= 0.0 { if kind[m] == 1.0 || kind[m] == 2.0 { continue; } }
+            if rim < 0.0 { rim = k; }
+            var wet = land[i] == 0.0; if m >= 0.0 { if land[m] == 0.0 { wet = true; } }
+            let a = p[k]; let b = p[(k + 1.0) % 4.0]; let l = a.distance(b); let x = (b - a) / l;
+            Mesh.paint(STONE, 0.0);
+            var foot = 0.1; if wet { foot = -1.1; }
+            if land[i] == 0.0 {
+                slab(up(a, ST), x, 0.0, l, 0.0, 0.17, -0.09, 0.02);
+                arch(a, b, x, outward(i, k));
+            } else {
+                slab(up(a, ST), x, 0.0, l, 0.0, 0.035 + yes(wet) * 0.015, -0.09, 0.0);
+                Mesh.shaded_quad(up(a, foot), up(b, foot), up(b, ST), up(a, ST), 0.35, 0.35, 1.0, 1.0);
+            }
+        }
+        if rim >= 0.0 && chance(i, 82.0) < 0.42 {
+            let q = up((p[rim] + p[(rim + 1.0) % 4.0]) * 0.5 - outward(i, rim) * 0.17, ST);
+            Mesh.paint(POST, 0.0); Mesh.lathe(q, [Vec2(0.045, 0.0), Vec2(0.02, 0.08), Vec2(0.02, 0.62)], 5.0);
+            Mesh.paint(WHITE, 1.0); Mesh.lathe(q + Vec3(0.0, 0.6, 0.0), [Vec2(0.04, 0.0), Vec2(0.065, 0.13)], 6.0);
+            Mesh.paint(POST, 0.0); Mesh.lathe(q + Vec3(0.0, 0.73, 0.0), [Vec2(0.065, 0.0), Vec2(0.0, 0.06)], 6.0);
+        }
+        let mid = Vec3(0.0, ST, 0.0);
+        if square[i] == 1.0 {
+            Mesh.paint(STONE, 0.0);
+            Mesh.lathe(mid, [Vec2(0.46, 0.0), Vec2(0.46, 0.17), Vec2(0.39, 0.17), Vec2(0.39, 0.1)], 12.0);
+            Mesh.lathe(mid, [Vec2(0.07, 0.1), Vec2(0.06, 0.38), Vec2(0.2, 0.43), Vec2(0.18, 0.46)], 8.0);
+            Mesh.paint(POND, 0.0);
+            Mesh.lathe(mid, [Vec2(0.39, 0.12), Vec2(0.0, 0.12)], 12.0);
+            Mesh.lathe(mid, [Vec2(0.18, 0.46), Vec2(0.05, 0.47), Vec2(0.04, 0.62), Vec2(0.0, 0.72)], 8.0);
+        }
+        if square[i] == 2.0 {
+            Mesh.paint(STONE, 0.0);
+            Mesh.lathe(mid, [Vec2(0.4, 0.0), Vec2(0.4, 0.09), Vec2(0.28, 0.09), Vec2(0.28, 0.2), Vec2(0.0, 0.2)], 10.0);
+            tree(mid + Vec3(0.0, 0.18, 0.0), 1.9, i + 900.0);
+        }
+    }
+
+    // A bridge's side, cut into an arch.
+    fn arch(a: Vec3, b: Vec3, x: Vec3, n: Vec3) {
+        let deep = n * 0.5;
+        var u0 = 0.12; var y0 = -0.12;
+        for j in 1.0..9.0 {
+            let u1 = 0.12 + 0.76 * j / 8.0; let w = j / 4.0 - 1.0; let y1 = -0.12 + 0.36 * sqrt(max(0.0, 1.0 - w * w));
+            let q = a.lerp(b, u0); let s = a.lerp(b, u1);
+            Mesh.paint(dim(STONE, 0.93), 0.0);
+            Mesh.quad(up(q, y0), up(s, y1), up(s, ST), up(q, ST));
+            Mesh.paint(dim(DARK, 0.6), 0.0);
+            Mesh.quad(up(q - deep, y0), up(s - deep, y1), up(s, y1), up(q, y0));
+            u0 = u1; y0 = y1;
+        }
+        let l = a.distance(b);
+        Mesh.paint(dim(STONE, 0.85), 0.0);
+        slab(up(a, -1.1), x, 0.0, l * 0.12, 0.0, 1.46, -0.5, 0.0);
+        slab(up(a, -1.1), x, l * 0.88, l, 0.0, 1.46, -0.5, 0.0);
+    }
+
+    // ---- Green
+
+    fn tree(q: Vec3, s: number, seed: number) {
+        let h = chance(seed, 31.0); let r = 0.3 * s;
+        Mesh.paint(POST, 0.0); Mesh.lathe(q, [Vec2(0.05 * s, 0.0), Vec2(0.04 * s, 0.35 * s)], 5.0);
+        if h < 0.28 {
+            let c = dim(PINE, 0.85 + chance(seed, 32.0) * 0.4);
+            for k in 0.0..3.0 {
+                Mesh.paint(dim(c, 0.9 + k * 0.12), 0.0);
+                Mesh.lathe(q + Vec3(0.0, (0.18 + k * 0.27) * s, 0.0), [Vec2(0.0, 0.0), Vec2((0.32 - k * 0.075) * s, 0.0), Vec2(0.0, 0.46 * s)], 7.0);
+            }
+            return;
+        }
+        var c = leaves[pick(4.0, seed, 33.0)]; if h > 0.9 { c = BLOSSOM; }
+        let o = q + Vec3(0.0, 0.28 * s, 0.0);
+        Mesh.paint(dim(c, 0.78), 0.0);
+        Mesh.lathe(o, [Vec2(0.0, 0.0), Vec2(r * 0.45, 0.0), Vec2(r, 0.17 * s)], 7.0);
+        Mesh.paint(c, 0.0);
+        Mesh.lathe(o, [Vec2(r, 0.17 * s), Vec2(r * 0.92, 0.38 * s), Vec2(r * 0.5, 0.56 * s), Vec2(0.0, 0.62 * s)], 7.0);
+    }
+
+    fn garden(i: number, p: List<Vec3>) {
+        let y = 0.31;
+        Mesh.paint(LAWN, 0.0);
+        Mesh.quad(up(p[0], y), up(p[1], y), up(p[2], y), up(p[3], y));
+        for k in 0.0..4.0 {
+            let m = beside[i * 4.0 + k];
+            if m < 0.0 { continue; }
+            if kind[m] == 3.0 || kind[m] == 2.0 { continue; }
+            if kind[m] == 1.0 { if chance(i, 85.0) < 0.4 { continue; } } else { if chance(min(i, m), 84.0) >= 0.8 { continue; } }
+            let a = p[k]; let b = p[(k + 1.0) % 4.0]; let l = a.distance(b); let x = (b - a) / l;
+            if chance(i, 86.0) < 0.55 {
+                Mesh.paint(leaves[pick(3.0, i, 87.0)], 0.0); slab(up(a, y - 0.1), x, 0.0, l, 0.0, 0.28, -0.13, -0.02);
+            } else {
+                Mesh.paint(WHITE, 0.0); slab(up(a, y), x, 0.0, l, 0.14, 0.17, -0.06, -0.04);
+                for j in 0.0..7.0 { let t = l * (j + 0.3) / 7.0; slab(up(a, y - 0.1), x, t, t + 0.05, 0.0, 0.33, -0.04, -0.02); }
+            }
+        }
+        let r = chance(i, 88.0);
+        if r < 0.6 { tree(up(inside(p, i, 0.3, 0.0), y), 1.0 + chance(i, 89.0) * 0.5, i + 300.0); }
+        if r > 0.6 && r < 0.85 { for k in 0.0..4.0 {
+            let a = up(between(p, 0.2 + k * 0.16, 0.22), y); let b = up(between(p, 0.2 + k * 0.16, 0.7), y); let l = a.distance(b);
+            if k % 2.0 == 1.0 { Mesh.paint(leaves[1], 0.0); } else { Mesh.paint(cloths[k], 0.0); }
+            slab(a, (b - a) / l, 0.0, l, 0.0, 0.07 + 0.05 * (k % 2.0), -0.04, 0.04);
+        } }
+        if r >= 0.85 {
+            let q = up(between(p, 0.5, 0.5), y);
+            Mesh.paint(STONE, 0.0); Mesh.lathe(q, [Vec2(0.22, 0.0), Vec2(0.22, 0.05), Vec2(0.17, 0.05)], 10.0);
+            Mesh.paint(POND, 0.0); Mesh.lathe(q, [Vec2(0.17, 0.05), Vec2(0.0, 0.05)], 10.0);
+        }
+    }
+
+    // Woods stand well back from the streets, with a boulder here and there.
+    fn woods(i: number, p: List<Vec3>) {
+        if wild[i] > 0.53 {
+            var n = 1.0; if wild[i] > 0.66 { n = 3.0; }
+            for k in 0.0..n { tree(up(inside(p, i, 0.12, k * 3.0), 0.29), 0.9 + chance(i, 90.0 + k) * 0.75, i * 3.0 + k); }
+            return;
+        }
+        Mesh.paint(dim(STONE, 0.95), 0.0);
+        Mesh.lathe(up(inside(p, i, 0.25, 0.0), 0.27), [Vec2(0.15, 0.0), Vec2(0.12, 0.1), Vec2(0.0, 0.17)], 6.0);
+    }
+}

@@ -6,13 +6,15 @@ anything remembered from earlier sessions.
 
 ## What this is
 
-Borough is a small city builder for the Sindri engine, made to be played on a
-phone as much as at a desk: plan with a finger, confirm with Build, pan with
-two. You lay roads, zone land for homes, shops and works, and the borough
-grows where its zones are wanted; utilities, services and leisure decide how
-happy residents are and how tall it grows. It is a calm builder: there is no
-way to lose. Levels open new buildings, and goals suggest what to try next. `docs/plan.md` is the design and the order of work; read it before
-changing how the game plays.
+Borough is a toy for phones and desks, made with the Sindri engine: you draw
+streets on an empty island and a town grows along them. It is meant to be
+satisfying and pointless, like Townscaper. There is no money, no goal and no
+way to lose, and nothing should be added that asks the player to manage
+anything. What matters is that the town the streets grow looks good whatever
+is drawn, and that every touch answers at once with a pop and a sound.
+
+An earlier Borough was a city builder. It is in this repository's history,
+before the commit that replaced it.
 
 It is an **external project**: nothing in the engine depends on it. CI builds
 the engine's tools at the commit in `.sindri-engine` and checks, plays and
@@ -22,123 +24,62 @@ here in its own pull request.
 
 ## Layout
 
-- `assets/` is the asset root. Asset paths in scenes, prefabs and scripts are
-  relative to it (`models/buildings/homes-1-1.glb`).
-- `assets/scripts/*.decay`: `city.decay` is the model and controller (land,
-  tools and the build menu, plans and Undo, coverage, growth, money,
-  happiness, levels, goals, the inspector's words, and the planning office:
-  developers' districts, issues and planners, council meetings and
-  commissioning);
-  `hud.decay` is the view, drawing the board into the interface; `camera.decay`
-  the camera.
-- `assets/ui/borough.weave` is the interface's stylesheet; `tools/ui.py` is
-  its element tree; `tools/icons.py` draws its icons.
-- `City` advances the saved clock. `Sky` (on the environment) reads the time
-  and sets the sky's colours. `Sun` (on the sun) turns and tints its own
-  light. A script can only change its own entity's light, and environment
-  fields must be written as full `this.environment.…` paths.
-- `tools/textures.py` draws surface textures as greyscale detail; the GLB
-  multiplies them by the material's colour. Keep them soft: the engine does
-  not mipmap model textures, so busy detail shimmers. Their PNGs use stored
-  deflate blocks so the committed models stay byte-identical everywhere.
-- `assets/menu.scene` is the title menu, `assets/borough.scene` hosts 48×48 regions,
-  and `assets/classic.scene` hosts the original 24×24 town. `review.scene` shows every model;
-  `stress.scene` is the land built up at its densest.
-- `tools/buildings.py` generates every model and its prefab;
-  `tools/scene.py` generates the scenes. **Never edit generated files by
-  hand**: models, prefabs, `catalogue.json` and the generated scenes.
-- `tests/test_buildings.py` holds the generator's contract;
-  `tests/play/*.steps` are headless play runs with `expect:` checks, run by
-  `tests/play.sh`.
+- `assets/scripts/town.decay` is the game: the hand, undo and saving, the
+  plan, and every house, roof, street, bridge, garden and tree. It holds the
+  shared `state Game`.
+- `assets/scripts/shore.decay` builds the ground and the sea, `camera.decay`
+  moves the view, `sky.decay` is day and night, `hud.decay` the buttons.
+- `assets/scripts/island.decay` is the island's cells, corners and
+  neighbours. **Never edit it by hand**: `node tools/island.mjs` writes it and
+  CI fails when it is stale. A new island moves every saved town's cells, so
+  it needs a new save key.
+- `assets/sounds` comes from `python3 tools/sounds.py`.
+- `assets/borough.scene` and `assets/ui/borough.weave` are edited by hand.
+- There are no models or textures. Everything is built with `Mesh` as the game
+  runs, one mesh a cell, in flat colours.
 
-## Making buildings
+## How a town grows
 
-Buildings are code, not modelling. A zone (homes, shops, works), a density
-(1 to 3) and a variant name a model; its builder in `tools/buildings.py` makes
-it from boxes, wedges and cylinders, seeded by its name so it never changes by
-accident.
+`plan` reads only three things about each cell: whether it is street, how far
+a tap has raised it, and whether it was cleared. Everything else is worked out
+from those and `chance`, which is a hash of the cell. So the same streets
+always give the same town, and undo and saves are one character a cell. Keep
+it that way: no `Random`, and nothing that depends on the order streets were
+drawn in.
 
-- Colours come from `MATERIALS`; add a colour there, never inline.
-- One-cell buildings stay inside the 0.86 footprint; larger buildings fit
-  their specified two- or four-cell footprint. All stand on y = 0 and face -Z.
-  Tests check these bounds and that single-cell density grows taller.
-- After changing the generator: `python3 tools/buildings.py && python3
-  tools/scene.py`, then `python3 -m unittest discover -s tests`. Commit the
-  regenerated files; CI fails when they are stale.
-- A new model the game spawns needs an `@export let` field in
-  `scripts/city.decay` named like the model (`homes-1-1` → `homes_1_1`);
-  `tools/scene.py` fills it from the catalogue.
-- Reuse model assets where it fits the art. Sindri automatically instances
-  compatible opaque draws of the same GLB in the color and shadow passes.
-- Look at the result: `sindri render capture --scene review.scene --size
-  1600x1000 --steps "wait:0.1" --out review.png`. CI uploads the same picture.
+A script may spend 1,000,000 instructions a frame, and a frame that spends
+more stops half way. So the plan is staged, one stage a frame, and building is
+a few cells a frame. Never walk all the cells for each of several cells; look
+near one with `near` or the `ward` grid. `tests/play/whole-island.steps` is
+the worst case and `dense.steps` the most homes. Play both after touching the
+plan.
+
+A cell is rebuilt when `look`, or a neighbour's, changes. Anything new that
+changes how a cell is drawn must be part of `look`.
+
+Cells are spawned as children of the town, because `Scene.restart` leaves
+anything a script spawned on its own standing.
+
+## Prove it
+
+- `sindri project check` and `decay-lsp --check .`, then
+  `tests/play.sh path/to/sindri`. Add a `tests/play/<name>.steps` for anything
+  a player can do. `click:` takes an entity id.
+- Then look at the pictures, by day and by night, at `1280x720`, `390x844` and
+  `844x390`. How it looks is the point, and no check sees it.
+- In a play run the save lives in memory; key `L` opens the scene again from
+  it. A reopened town must look exactly as it did.
+- Key names are checked only when the key is read: a name the engine does not
+  know fails the script every frame at runtime, not in the checker.
 
 ## The interface
-
-Think of it as a small web app. `tools/ui.py` is the DOM: elements, nesting,
-ids, classes and placeholder words. `assets/ui/borough.weave` is the CSS:
-every size, colour, gap and layout, design tokens as `--variables` on `.hud`,
-and the phone layouts as `@media` rules at the end. Decay never places or
-sizes an element; it sets words (`Ui.set_text`), meters (`Ui.set_fill`),
-state classes (`Ui.set_class`: `.selected`, `.locked`, `.warn`, `.danger`) and
-shows or hides whole elements (`World.set_active`).
 
 - Read `sindri capabilities weave-guide` before writing Weave; it is close to
   CSS but not the same.
 - The `.hud` root must declare no shape, text or image: an element anchors to
   the outermost ancestor that declares an anchor, so a root with a shape pins
-  every card to the middle of the screen.
-- `text-align` only places lines within a text block; a single line is
-  placed by its box. Left-align a line by sizing it to its words
-  (`width: auto`) in a row or a column with `align-items: start`.
-- A meter is a well with its fill image in the flow at full size; Decay sets
-  how much draws.
-- Give a class a rule when you add it; `tests/test_interface.py` checks.
-- Look at every change at three sizes: `--size 1280x720`, `390x844` (phone
-  upright) and `844x390` (phone on its side). `tools/look.sh` photographs the
-  main screens at all three.
-- A redesign goes design page → `tools/ui.py` and `borough.weave` → look →
-  check, keeping every id; `docs/interface-design.md` is the process and the
-  current look's tokens. Fonts are set on the text component
-  (`BRAND_FONT`), not with Weave's `font-family`.
-- Shared `state` holds numbers, flags and enums only, so words go straight
-  into their element and the board carries what the HUD styles by.
-
-## Saves
-
-The original borough uses `borough.*` keys. The larger regions use independent
-`borough.valley.*`, `borough.coast.*`, and `borough.lakes.*` keys. The launcher
-remembers the last region under `borough.selected_world`. Starting over in a
-region (hold its tile on the title) blanks that town's `land` and `land.v2`
-and bumps a counter at `<base>town` (e.g. `borough.coast.town`); a counter of
-N moves the region's keys to `<base>t<N>.` (`region_save_prefix` in
-`terrain.decay`), so the new town also gets a new seed. Save has no per-key
-delete, so the old town's other keys stay orphaned. Within each region,
-`land.v2` encodes the complete map for its fixed dimensions. Larger regions
-use three base-36 job-address digits and a larger school-address field. `borough.land.v2` contains a
-version character, the two-character kind/size record for each cell, and one
-footprint character per cell. The original `borough.land` is retained as a
-recovery copy and is read when no versioned save exists. New saves validate
-footprint membership before restoring. Older digit-only kind encodings remain
-readable; variants are derived from cells. In a play run the save lives in
-memory; key `L` restarts the scene and restores it.
-
-## Gameplay scripts
-
-- Shared state is the `state Game` block in `city.decay`; every value in it
-  is on the board `sindri play run` reports, which is what tests read.
-- Check scripts from the project root: `decay-lsp --check .` (from a Sindri
-  checkout, `cargo run -q -p decay-lsp -- --check ../borough`). Listing files
-  one by one can report a sibling's `state` as missing; that is a checker bug,
-  not yours.
-- Prove behaviour with a play run, not the checker alone. Add a
-  `tests/play/<name>.steps` file for anything a player can do. `click:` takes
-  an entity **ID** (`tool-homes`), not its name. The long keyboard runs are
-  written by `tests/play/make_steps.py`; edit that, not their output.
-- A step is split at spaces, so an `expect:printed=` value cannot hold one.
-- Key names are checked only when the key is read: a name the engine does
-  not know (`F9`) fails the script every frame at runtime, not in the checker.
-- Run them all: `tests/play.sh path/to/sindri`.
+  everything to the middle of the screen.
+- Keep it to a few buttons. The island is the interface.
 
 ## Engine pin
 
