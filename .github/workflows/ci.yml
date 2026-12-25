@@ -143,13 +143,17 @@ jobs:
           cargo install wasm-bindgen-cli --version "$version" --locked
           mkdir -p cached-player
           wasm-bindgen target/wasm32-unknown-unknown/release/sindri_player.wasm --target web --out-dir cached-player --out-name sindri_player
+          # The player for browsers without WebGPU, which draws with WebGL2.
+          cargo build --release -p sindri-player --lib --target wasm32-unknown-unknown --features webgl
+          wasm-bindgen target/wasm32-unknown-unknown/release/sindri_player.wasm --target web --out-dir cached-player/webgl --out-name sindri_player
           cp target/release/sindri-export cached-player/
       - name: Export Borough
         run: sindri-engine/cached-player/sindri-export borough "$RUNNER_TEMP/web" --base /borough/ --build-id "${GITHUB_SHA::7}"
       - name: Add the player
         run: |
-          mkdir -p "$RUNNER_TEMP/web/pkg"
+          mkdir -p "$RUNNER_TEMP/web/pkg/webgl"
           cp sindri-engine/cached-player/sindri_player.js sindri-engine/cached-player/sindri_player_bg.wasm "$RUNNER_TEMP/web/pkg/"
+          cp sindri-engine/cached-player/webgl/sindri_player.js sindri-engine/cached-player/webgl/sindri_player_bg.wasm "$RUNNER_TEMP/web/pkg/webgl/"
           touch "$RUNNER_TEMP/web/.nojekyll"
           test -s "$RUNNER_TEMP/web/index.html"
           grep -q '/borough/' "$RUNNER_TEMP/web/index.html"
